@@ -1430,8 +1430,14 @@ def extract(facts: list[dict], page_text: dict[int, str], before: Optional[dict]
     if not scales:                         # none titled: two pages read or more that state it (Signify's cash flow on a page
         scales = [page_scale(t) for t in page_text.values() if page_scale(t) != 1.0]   # with none, "in millions of €" on the others;
         scales = scales if len(scales) >= 2 else []      # not one page of key figures in millions over statements in euros)
-    if not scales and every:               # still none: the one the document states throughout ("All amounts are presented in
-        said = [s for s in map(page_scale, every) if s != 1.0]      # millions of U.S. dollars", Deere, whose statements say none)
+    def whole(t: str) -> bool:             # amounts in units: most of them with two thousands separators ("336,145,447")
+        nums = re.findall(r"(?<![\d.,])\d{1,3}(?:[,.\u00a0\u202f ]\d{3})+(?![\d])", t)
+        return len(nums) >= 10 and sum(len(re.findall(r"[,.\u00a0\u202f ]\d{3}", n)) >= 2 for n in nums) >= 0.5 * len(nums)
+    statements_ = [t for p, t in page_text.items() if titled[p] >= 2 and kinds[p]]
+    if not scales and every and not any(map(whole, statements_)):
+        # still none: the one the document states throughout ("All amounts are presented in millions of U.S. dollars",
+        # Deere, whose statements say none); not over statements in units (Grenke Finance: "€ €" over "336,145,447")
+        said = [s for s in map(page_scale, every) if s != 1.0]
         top = max(set(said), key=said.count) if said else 1.0
         scales = [top] if said.count(top) >= 3 and said.count(top) >= 0.8 * len(said) else []
     doc_scale = max(set(scales), key=scales.count) if scales and len(set(scales)) == 1 else 1.0
