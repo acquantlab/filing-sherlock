@@ -1,4 +1,4 @@
-// node bench/print_pdf.js IN.html OUT.pdf: a report printed to PDF by Chromium (used by bench/esef.py)
+// node bench/print_pdf.js IN.html OUT.pdf: a report printed to PDF by Chromium (used by bench/edgar.py)
 const { chromium } = require("playwright");
 (async () => {
   const [src, out] = process.argv.slice(2);

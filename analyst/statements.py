@@ -1,8 +1,8 @@
-"""Untagged financial statements (PDF / HTML, English or Italian): row labels -> metrics.
+"""Untagged financial statements (PDF / HTML of US filings, in English): row labels -> metrics.
 
 The same row of a statement holds the current and the prior year, so figures are
 grouped by (page, row label); the column order comes from the years in the page
-header, the scale from "(in millions)" / "(in migliaia di euro)" and the like.
+header, the scale from "(in millions)" / "(in thousands)" and the like.
 The result has the shape financials.extract() produces for XBRL facts, so ratios,
 checks, findings and the summary card are computed by the same code.
 """
@@ -32,36 +32,29 @@ PATTERNS: dict[str, list[str]] = {
                 # "Net Sales and Revenues" (Deere's total), "Sales and other operating revenues" (ConocoPhillips)
                 r"(total )?(net )?sales and (other )?(operating )?revenues?",r"sales revenues?", r"(total )?net revenues?(,? net of interest expense)?", r"(total )?revenues and other income",
                 r"total revenues,? net of interest expense( after provisions? for credit losses)?",
-                r"margine di intermediazione", r"proventi operativi netti", r"net banking income", r"total operating income", r"total income",
+                r"proventi operativi netti", r"net banking income", r"total operating income", r"total income",
                 r"net interest(,)? (and|fee and) (other|non-?interest|commission) (banking )?(income|revenues?)", r"total net interest and non-?interest income",
-                r"(totale )?ricavi( netti)?( delle vendite)?( e delle prestazioni)?", r"fatturato( netto)?", r"net revenues?",
-                r"(total )?insurance revenues?", r"ricavi assicurativi( derivanti dai contratti di assicurazione emessi)?",
-                # IFRS 15: "Revenue from contracts with customers"
-                r"(total )?revenues? from (contracts with customers|sales( of goods)?( and services)?)", r"ricavi (da|derivanti da) contratti con (i )?clienti"],
-    "cost_of_revenue": [r"(total )?cost of (sales|revenues?|goods sold)", r"(total )?cost of (products|goods)( and services)? sold", r"costo del venduto",
-                        r"costi? delle vendite"],
-    "gross_profit": [r"gross (profit|margin|income)", r"(margine|utile) lordo"],
-    "rnd": [r"research,? (and )?development( expenses?| costs?)?", r"(costi|spese) (di|per) ricerca e sviluppo"],
+                r"net revenues?",
+                r"(total )?insurance revenues?", # IFRS 15: "Revenue from contracts with customers"
+                r"(total )?revenues? from (contracts with customers|sales( of goods)?( and services)?)"],
+    "cost_of_revenue": [r"(total )?cost of (sales|revenues?|goods sold)", r"(total )?cost of (products|goods)( and services)? sold"],
+    "gross_profit": [r"gross (profit|margin|income)"],
+    "rnd": [r"research,? (and )?development( expenses?| costs?)?"],
     "operating_income": [r"operating (income|profit|loss)( \(loss\))?( from continuing operations| \(ebit\))?", r"operating \(loss\) income", _RES + r" from operations",
-                         r"(ebit|operating result)( before impairments?( and provisions)?)?",
-                         r"risultato operativo", r"utile operativo", r"reddito operativo"],
+                         r"(ebit|operating result)( before impairments?( and provisions)?)?"],
     "pretax_income": [r"pre-?tax (income|earnings|profit|loss)( \(loss\))?( from continuing operations)?", _RESULT + r"( from continuing operations)? before (the )?(equity (income|loss|earnings|\(loss\) income|income \(loss\)) and )?(\(?(provision|benefit)\)?( (for|from)\)?)? )*(income )?tax(es)?( on income)?"
                       r"( (expense|provision|benefit|\((expense|provision|benefit)\)))*( and .*)?",
                       r"(income|earnings|profit|loss|\(loss\) income|income \(loss\))( \(loss\))? from continuing operations before (provision|\(?benefit|income tax|tax).*",
                       _RESULT + r" before (income )?tax(es|ation)? from continuing operations",   # Greek reports
                       r"(income|profit|result|earnings) after financial (items|net)",   # Swedish reports: before taxes
                       r"(net )?result before (income )?tax(es|ation)?",                   # "RESULT BEFORE TAX" (Unibail)
-                      r"(utile|risultato|perdita) (prima|ante) (delle )?imposte"],
-    "income_tax": [*_TAX, r"tax(es)? on (the )?(income|profit)( \(loss\))?( for the (year|period))?", r"corporate (income )?tax(es)?( from continuing operations)?", r"imposte( sul reddito)?( dell'esercizio)?", r"taxes on income( and (profit|earnings))?", r"taxes",
+                      ],
+    "income_tax": [*_TAX, r"tax(es)? on (the )?(income|profit)( \(loss\))?( for the (year|period))?", r"corporate (income )?tax(es)?( from continuing operations)?", r"taxes on income( and (profit|earnings))?", r"taxes",
                    r"(income )?tax (expenses?|provision|benefit)( \(benefit\)| \(expense\))?",
-                   r"(provision|benefit) ?/ ?\(?(benefit|provision)\)? for (income )?taxes( on income)?",
-                   # Italian banks (Bank of Italy Circular 262): "300. Tax expenses (income) of the year from continuing operations"
-                   r"tax(es)? expenses? \(income\)( (of|for) the (year|period))?( from continuing operations)?",
-                   r"imposte sul reddito (dell'esercizio|del periodo) dell'operativit[aà] corrente"],
+                   r"(provision|benefit) ?/ ?\(?(benefit|provision)\)? for (income )?taxes( on income)?"],
     "net_income": [r"(?!.*\bper (diluted |basic )?(common |ordinary )?share)"
                    r"(consolidated )?net (income|profit|earnings|loss|\(loss\) income|income \(loss\)|loss \(income\)|\(loss\) earnings|earnings \(loss\)|income ?/ ?\(loss\)|earnings ?/ ?\(loss\)|\(loss\) ?/ ?income|profit ?/? ?\(loss\)|\(loss\) ?/? ?profit)( attributable to (?!.*(non-?controlling|minority|redeemable)).*)?",
-                   r"(net )?(profit|\(loss\) profit|profit \(loss\)|profit ?/ ?\(loss\)) for the (financial |reporting )?(year|period)( attributable to owners.*)?", r"(utile|risultato) netto( dell'esercizio| di gruppo| attribuibile.*)?",
-                   r"utile dell'esercizio", r"consolidated (net )?profit ?(/ ?|\()?loss\)?( for the (financial )?(year|period))?", r"(parent company's )?(net )?" + _RES + r" (of|for) the (year|period)",
+                   r"(net )?(profit|\(loss\) profit|profit \(loss\)|profit ?/ ?\(loss\)) for the (financial |reporting )?(year|period)( attributable to owners.*)?", r"consolidated (net )?profit ?(/ ?|\()?loss\)?( for the (financial )?(year|period))?", r"(parent company's )?(net )?" + _RES + r" (of|for) the (year|period)",
                    r"(net )?result for the (year|period)( attributable to (shareholders|owners|equity holders) of the parent.*)?",
                    # "Profit Attributable to: Equity holders of UCB SA" (the group's owners, not the minorities)
                    r"profit attributable to:? (the )?(equity holders|owners|shareholders) of (?!.*(non-?controlling|minority)).*",
@@ -74,54 +67,49 @@ PATTERNS: dict[str, list[str]] = {
                     r"(?=.*(?<!un)diluted)(earnings|net income|net loss|income|loss)( \(loss\))? per (common |ordinary )?share.*",
                     r".* per diluted (common |ordinary )?share",
                     r"basic and diluted (\(loss\) |\(net loss\) )?(net )?(earnings|income|loss|profit)( \(loss\))? per (common |ordinary )?share.*",   # Lundin Mining
-                    r"diluted", r"utile (netto )?(diluito )?per azione( diluito)?( \(.*\))?"],
+                    r"diluted"],
     "diluted_shares": [r"weighted[- ]average (number of )?(common |ordinary )?shares.*diluted.*", r"diluted (weighted[- ]average )?shares.*"],
-    "opex_total": [r"total operating (expenses|costs and expenses)", r"total costs and expenses", r"(totale )?costi operativi"],
+    "opex_total": [r"total operating (expenses|costs and expenses)", r"total costs and expenses"],
     "interest_expense": [r"(total )?interest expense", r"finance costs?", r"financ(e|ial) expenses?", r"oneri finanziari"],
-    "cash": [r"(total )?cash and cash equivalents", r"cash and equivalents", r"cash and due from banks", r"cash at bank and in hand", r"disponibilit[aà] liquide( e mezzi equivalenti)?"],
-    "current_assets": [r"total current assets", r"current assets", r"(totale )?attivit[aà] correnti", r"totale attivo corrente"],
-    "total_assets": [r"total assets", r"totale (attivo|attivit[aà])", r"assets"],          # "ASSETS 2,582,019" (Danish GAAP)
-    "current_liabilities": [r"total current liabilities", r"current liabilities", r"(totale )?passivit[aà] correnti"],
-    "total_liabilities": [r"total liabilities", r"totale passivit[aà]"],
-    "liab_and_equity": [r"equity and liabilities", r"liabilities and equity", r"total liabilities(,| and) .*(equity|deficit|investment)", r"totale passivit[aà] e patrimonio netto",
-                        r"total ((share|stock)holders?['’]?s? |owners'? )?equity and liabilities", r"totale patrimonio netto e passivit[aà]"],
+    "cash": [r"(total )?cash and cash equivalents", r"cash and equivalents", r"cash and due from banks", r"cash at bank and in hand"],
+    "current_assets": [r"total current assets", r"current assets"],
+    "total_assets": [r"total assets", r"assets"],          # "ASSETS 2,582,019" (Danish GAAP)
+    "current_liabilities": [r"total current liabilities", r"current liabilities"],
+    "total_liabilities": [r"total liabilities"],
+    "liab_and_equity": [r"equity and liabilities", r"liabilities and equity", r"total liabilities(,| and) .*(equity|deficit|investment)", r"total ((share|stock)holders?['’]?s? |owners'? )?equity and liabilities"],
     "temp_equity": [r"(total )?redeemable (convertible )?(preferred|preference) (stock|shares)(,.*)?", r"(total )?(temporary|mezzanine) equity"],
     "equity": [r"total (?!.*liabilit)(?!.*\b(non-?)?current assets\b)[\w .,&'’-]*?(stockholders|shareholders|share-holders|shareowners)['’]? (equity|deficit|investment|equity \(deficit\)|\(deficit\) equity)",
-               r"total equity( \(deficit\))?", r"total deficit", r"(totale )?patrimonio netto( totale)?",
-               r"(stockholders|shareholders|shareowners)['’]? equity( \(deficit\))?"],      # a release's condensed balance sheet
+               r"total equity( \(deficit\))?", r"total deficit", r"(stockholders|shareholders|shareowners)['’]? equity( \(deficit\))?"],      # a release's condensed balance sheet
     "cfo": [_CF + r"operating activities( (of|from) continuing operations)?", _CHG + r"operating activities", _CF + r"operations",
-            r"cash (flows? )?(generated )?from operating activities", r"cash generated from operations", r"(net )?operating cash flows?",
-            r"flusso di cassa (netto )?(generato )?(da|dalle|dell'|delle) attivit[aà] operativ[ae]", r"flussi di cassa (netti )?(da|dalle) attivit[aà] operative"],
+            r"cash (flows? )?(generated )?from operating activities", r"cash generated from operations", r"(net )?operating cash flows?"],
     "cfi": [_CF + r"(investing|investment)( activities| activity)?( (of|from) continuing operations)?", _CHG + r"investing activities",
-            r"cash (flows? )?(used in|from) investing activities", r"cash flows? from \(used in\) investment activities", r"flusso di cassa (netto )?(da|dalle|dell'|delle) attivit[aà] di investimento"],
+            r"cash (flows? )?(used in|from) investing activities", r"cash flows? from \(used in\) investment activities"],
     "cff": [_CF + r"financing( activities| activity)?( (of|from) continuing operations)?", _CHG + r"financing activities",
-            r"cash (flows? )?(used in|from) financing activities", r"flusso di cassa (netto )?(da|dalle|dell'|delle) attivit[aà] di finanziamento"],
+            r"cash (flows? )?(used in|from) financing activities"],
     "fx_effect": [r"effects? of (foreign )?(currency )?exchange( rate)?( changes| fluctuations| rate changes)? on cash.*", r"effects? of exchange rate (changes|fluctuations).*", r"effects? of (changes in |movements? in )?(foreign )?(currency )?exchange rates?.*",
                   r"(net )?(foreign )?(currency )?exchange (gains?|differences?|\(?losses?\)?)[ /]*(\(?(gains?|losses?)\)?)?( and (gains?|losses?))? on cash( and cash equivalents)?",
                   r"effetto (delle )?(variazioni )?(dei )?cambi.*"],
-    "cash_hfs": [r"(\(increase\)/decrease|\(increase\) decrease|increase/\(decrease\)|change) in cash.*(included in|classified as|reclassified (as|to)) (assets? )?held for sale.*",
-                 r"(variazione delle )?disponibilit[aà] liquide.*(attivit[aà]|gruppi in dismissione) (possedute|destinate) (per la|alla) vendita.*"],
+    "cash_hfs": [r"(\(increase\)/decrease|\(increase\) decrease|increase/\(decrease\)|change) in cash.*(included in|classified as|reclassified (as|to)) (assets? )?held for sale.*"],
     "cash_change": [r"net (increase|decrease|increase \(decrease\)|decrease \(increase\)|\(decrease\) increase|change) in cash(?!.*\bactivities\b).*",
-                    r"(increase|decrease|increase/\(decrease\)|increase \(decrease\)|\(decrease\)/increase|\(decrease\) increase) in cash,? (and )?cash equivalents(?!.*\b(activities|related to|transactions?|generated)\b).*", r"variazione (netta )?delle disponibilit[aà] liquide.*",
-                    r"balance sheet change (of|in) cash.*", r"movements? between (1st |1 )?january and (31st |31 )?december"],
+                    r"(increase|decrease|increase/\(decrease\)|increase \(decrease\)|\(decrease\)/increase|\(decrease\) increase) in cash,? (and )?cash equivalents(?!.*\b(activities|related to|transactions?|generated)\b).*", r"balance sheet change (of|in) cash.*", r"movements? between (1st |1 )?january and (31st |31 )?december"],
     "capex": [r"(?!investments? property)(purchases?|acquisitions?|additions?( to)?|payments?|expenditures?|investments?)( (of|to|for|in))?( acquisitions? of| acquire| purchases? of)? "
               r"(property|premises|land|plant|fixed assets|buildings|capital assets)\b(?!.*(held for sale|proceeds)).*",
               r"(property|premises|land|plant|fixed assets|buildings)[\w ,]*? (additions|purchases|acquisitions|expenditures)",
-              r"capital (expenditures?|spending)(,? (net|excluding|including) .*| \(.*\))?", r"investimenti in immobilizzazioni materiali", r"acquisti? di immobili,? impianti e macchinari"],
-    "sbc": [r"(total )?(stock|share|equity)[- ]based (compensation|payments?|awards?)( expense)?( \(.*\))?", r"(stock|share) compensation (charges?|expense)", r"(costi|compensi) (per pagamenti )?basati su azioni"],
+              r"capital (expenditures?|spending)(,? (net|excluding|including) .*| \(.*\))?"],
+    "sbc": [r"(total )?(stock|share|equity)[- ]based (compensation|payments?|awards?)( expense)?( \(.*\))?", r"(stock|share) compensation (charges?|expense)"],
     # (not a bank's "Purchases of FHLB stock", Schwab: Federal Home Loan Bank shares are an investment)
     "buybacks": [r"(?!.*\b(fhlb|federal (home loan banks?|reserve( banks?)?))\b)(payments for )?(repurchases?|purchases?) of ([\w&.'’-]+ ){0,4}?(common |ordinary |treasury |company )?(stock|shares)( for treasury| and other| - common)?", r"(anti-?dilutive )?share (buy-?backs?|repurchases?)( -)?( common)?(.*cancellations?)?",
                  r"acquisto (di )?azioni proprie"],
-    "dividends": [r"(cash )?dividends( paid)?( to (?!.*(non-?controlling|minority)).*)?( \(.*\))?", r"(cash )?dividends( paid)? on (common|ordinary) (stock|shares)", r"dividendi (pagati|distribuiti)"],
+    "dividends": [r"(cash )?dividends( paid)?( to (?!.*(non-?controlling|minority)).*)?( \(.*\))?", r"(cash )?dividends( paid)? on (common|ordinary) (stock|shares)"],
 }
 _COMPILED = {k: [re.compile(rf"^{p}$", re.I) for p in v] for k, v in PATTERNS.items()}
 PER_SHARE = {"eps_diluted"}
 
 SCALES = [
-    (r"in (u\.s\. )?(\$ )?billions|in miliardi|\((us)?\$ ?billions?\)|\$ ?in billions", 1e9),
-    (r"in (u\.s\. )?(\$ )?millions|\$ ?in millions|in milioni|milioni di euro|€ ?million|eur(o)? millions?|in millions of"
+    (r"in (u\.s\. )?(\$ )?billions|\((us)?\$ ?billions?\)|\$ ?in billions", 1e9),
+    (r"in (u\.s\. )?(\$ )?millions|\$ ?in millions|in millions of"
      r"|\((us|u\.s\.)?\$ ?millions?\b|\(millions(,| of| except|\))|\bmillions, except|\$ ?millions?\)|\(in \$ ?millions?|dollars in millions|amounts in millions", 1e6),
-    (r"in thousands|in migliaia|migliaia di euro|€ ?thousands?|eur(o)? thousands?|in thousands of"
+    (r"in thousands|in thousands of"
      r"|\((us|u\.s\.)?\$ ?thousands?\b|\(thousands(,| of| except|\))|\bthousands, except|\(in \$ ?thousands?|dollars in thousands|amounts in thousands", 1e3),
 ]
 
@@ -182,18 +170,14 @@ def match(label: str) -> Optional[str]:
     return None
 
 
-# the compact forms of European reports, with the currency: "US$ Thousand", "EUR '000", "€000", "TEUR", "kSEK", "€m",
-# "SEKm", "MEUR", "DKK million", "thousands of euros", "in EUR 1,000"; the first one on the page counts
-_CUR = r"(?:us\$|u\.s\.\$|\$|€|£|eur|euros?|usd|sek|dkk|nok|chf|gbp|pln|isk|huf|czk|ron|bgn)"
-_CODE = r"(?:eur|€|sek|nok|dkk|usd|chf|pln|gbp)"
-SCALES_EU = [
+# the compact forms, in dollars: "$m", "US$ million", "USD thousands", "$000", "in $1,000", "millions of US dollars";
+# the first one on the page counts
+_CUR = r"(?:us\$|u\.s\.\$|\$|usd)"
+SCALES_COMPACT = [
     (rf"(?<![\w.]){_CUR} ?/? ?(?:billions?|bn)(?!\w)|\bbillions? (?:of )?{_CUR}", 1e9),
-    (rf"(?<![\w.]){_CUR} ?/? ?(?:millions?|mn|mio\.?|mln|m)(?!\w)|(?<!\w)m{_CODE}(?!\w)|\bmillions? (?:of )?{_CUR}|\(\s*x\s*(?:{_CUR}\s*)?1[,. ]000[,. ]000\s*\)"
-     rf"|\bmillions? (?:of )?(?:us |u\.s\. )?dollars?\b", 1e6),                    # "Million US dollar" (AB InBev)
-    (rf"(?<![\w.])(?:in)?{_CUR} ?/? ?(?:thousands?|['’‘]000|tsd\.?|k)(?!\w)|(?<![\w.]){_CUR}000(?![\d,.])|(?<!\w)[kt]{_CODE}(?!\w)"
-     rf"|\bthousands? (?:of )?{_CUR}|\bin {_CUR} ?1[,. ]?000(?!\d)|\bin ['’‘]?000['’‘]?s?\b"
-     rf"|(?<![\w.]){_CODE} 1[,. ]000(?=\s+(?:notes?|consolidated|group|(?:19|20)\d\d)\b)"
-     rf"|\(\s*(?:in )?{_CODE} ?1[,. ]?000\s*\)|\(\s*x\s*(?:{_CUR}\s*)?1[,. ]000\s*\)", 1e3),     # "in euros (x 1,000)" (Belgian reports)                                # "(DKK 1,000)", "(NOK 1000)"                               # "EUR 1,000" heading a column
+    (rf"(?<![\w.]){_CUR} ?/? ?(?:millions?|mn|m)(?!\w)|\bmillions? (?:of )?{_CUR}|\bmillions? (?:of )?(?:us |u\.s\. )?dollars?\b", 1e6),
+    (rf"(?<![\w.]){_CUR} ?/? ?(?:thousands?|['’‘]000|k)(?!\w)|(?<![\w.]){_CUR}000(?![\d,.])"
+     rf"|\bthousands? (?:of )?{_CUR}|\bin {_CUR} ?1[,. ]?000(?!\d)|\bin ['’‘]?000['’‘]?s?\b", 1e3),
 ]
 
 
@@ -202,18 +186,18 @@ def shares_only(before: str) -> bool:
     millions", McDonald's)."""
     # or "Weighted-average common shares outstanding (in thousands)" under "Millions of Dollars" (ConocoPhillips)
     return bool(re.search(r"shares?\b[^,;()]{0,15}$|shares?( outstanding)? \($", before)) \
-        and not re.search(r"(dollars|amounts|\$|€|£|\b(eur|usd|dkk|sek|nok))[^,;()]*$", before)
+        and not re.search(r"(dollars|amounts|\$|\busd\b)[^,;()]*$", before)
 
 
 def page_scale(text: str) -> float:
-    """The scale the page states for its amounts: the first one it prints, not one said of shares ("Amounts in DKK
-    million … (number of shares in thousands)")."""
+    """The scale the page states for its amounts: the first one it prints, not one said of shares ("Amounts in
+    millions … (number of shares in thousands)")."""
     t = text.lower()
 
     def first(pats):
         hits = [(m.start(), k) for pat, k in pats for m in re.finditer(pat, t) if not shares_only(t[max(0, m.start() - 40):m.start()])]
         return min(hits)[1] if hits else None
-    return first(SCALES) or first(SCALES_EU) or 1.0
+    return first(SCALES) or first(SCALES_COMPACT) or 1.0
 
 
 def page_currency(text: str) -> str:
@@ -243,7 +227,7 @@ STATEMENT_TITLE = re.compile(_ws(
     # "Statements of Consolidated Income", "… of Consolidated Cash Flows" (Deere)
     r"|statements? of (consolidated )?((\((loss|income)\) )?(net )?(operations|income|earnings)( \(loss\))?|cash flows?|financial position)|balance sheets?|income statements?"
     r"|cash flows? statements?|statements? of profit (or|and) loss|profit and loss (account|statement)s?"
-    r"|conto economico|stato patrimoniale|rendiconto finanziario|situazione patrimoniale"), re.I)
+    ), re.I)
 # the words that put a title inside a sentence: "in the Consolidated Balance Sheets", "the summarized balance sheet"
 PROSE_WORD = (r"the|in|our|its|their|of|and|to|on|from|see|refer|into|within|this|these|those|accompanying|related|summarized|summary"
               r"|following|with|for|by|at|as|a|an|which|that|is|are|was|were|be|been|net|other|related|audited|such|each|any|all")
@@ -442,7 +426,7 @@ def page_period(text: str) -> dict:
     for pat, m in ((r"three months|(twelve|thirteen|sixteen|12|13|16) weeks|quarters? ended|(first|second|third|fourth)[- ]quarter|tre mesi|trimestre", 3),
                    (r"six months|(twenty-four|twenty-six|24|26) weeks|half[- ]year|sei mesi|semestre", 6),
                    (r"nine months|(thirty-six|thirty-nine|thirty-six|36|39|40) weeks|nove mesi", 9),
-                   (r"years? ended|fiscal years? ended|twelve months|(fifty-two|fifty-three|52|53) weeks|esercizio", 12)):
+                   (r"years? ended|fiscal years? ended|twelve months|(fifty-two|fifty-three|52|53) weeks", 12)):
         pos = re.search(pat, lo)
         if pos and (months is None or pos.start() < months[1]):
             months = (m, pos.start())
@@ -452,7 +436,7 @@ def page_period(text: str) -> dict:
         months = (3, qc.start())
     md = re.search(r"(?:ended|ending|as of|as at|at)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b", lo)
     fq = re.search(r"\b(first|second|third|fourth)[- ]quarter\b", lo)
-    instant = months is None and bool(re.search(r"balance sheet|financial position|as of|as at|stato patrimoniale|situazione patrimoniale", lo))
+    instant = months is None and bool(re.search(r"balance sheet|financial position|as of|as at", lo))
     if md is None and instant:
         # a balance sheet headed by its date alone: "BALANCE SHEETS (In millions) June 30, 2023 2022"
         md = re.search(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b", lo[:400])
@@ -467,9 +451,9 @@ IS_KEYS = {"revenue", "cost_of_revenue", "gross_profit", "rnd", "opex_total", "o
            "net_income", "profit_total", "eps_diluted", "diluted_shares", "interest_expense"}
 CF_KEYS = {"cfo", "cfi", "cff", "capex", "buybacks", "dividends", "sbc", "cash_change", "fx_effect", "cash_hfs"}
 IS_TITLE = re.compile(_ws(r"statements? of (consolidated )?((\((loss|income)\) )?(net )?(operations|income|earnings)|(total )?comprehensive (\(loss\) )?(income|loss))"
-                      r"|income statements?|statements? of profit (or|and) loss|profit and loss (account|statement)s?|conto economico"), re.I)
-CF_TITLE = re.compile(_ws(r"statements? of (consolidated )?cash flows?|cash flows? statements?|rendiconto finanziario"), re.I)
-BS_TITLE = re.compile(_ws(r"balance sheets?|statements? of (consolidated )?financial (position|condition)|stato patrimoniale|situazione patrimoniale"), re.I)
+                      r"|income statements?|statements? of profit (or|and) loss|profit and loss (account|statement)s?"), re.I)
+CF_TITLE = re.compile(_ws(r"statements? of (consolidated )?cash flows?|cash flows? statements?"), re.I)
+BS_TITLE = re.compile(_ws(r"balance sheets?|statements? of (consolidated )?financial (position|condition)"), re.I)
 
 
 def _line_rank(key: str, label: str) -> int:
@@ -586,10 +570,10 @@ def page_kinds(text: str) -> set:
 
 EQ_TITLE = re.compile(r"statements? of (consolidated )?(changes in )?(\w+ )?(stockholders|shareholders|shareowners|share-holders)['’]? (equity|investment)"
                       r"|(stockholders|shareholders|shareowners)['’]? equity statements?"
-                      r"|statements? of (changes in )?equity|prospetto delle variazioni del patrimonio netto", re.I)
+                      r"|statements? of (changes in )?equity", re.I)
 
 
-HEADER_NEAR = re.compile(r"(quarters?|years?|months|weeks|periods?) ended|\(in (millions|thousands|billions)|\((millions|thousands|dollars)|esercizio|migliaia|milioni"
+HEADER_NEAR = re.compile(r"(quarters?|years?|months|weeks|periods?) ended|\(in (millions|thousands|billions)|\((millions|thousands|dollars)"
                          r"|\((dkk|sek|nok|eur|usd|chf|pln|€) ?(1[,. ]000|'000|thousands?|millions?)\)", re.I)   # "Balance Sheet Assets (DKK 1,000)"
 
 
@@ -650,7 +634,7 @@ QUARTER_COLS = re.compile(r"\bQ[1-4]\s+Q[1-4]\b")
 # a quarter's columns, then the year's ("Q4 2022 Q4 2021 YTD 2022 YTD 2021", Netcompany; "Q4 Q4 Full-year Full-year", DFDS)
 YTD_COLS = re.compile(r"\bQ[1-4]\b[^\n]{0,40}?\bQ[1-4]\b[^\n]{0,40}?\b(YTD|FY|full[- ]year|12M|twelve months)\b", re.I)
 NOT_PRIMARY = (r"(?<!owners of the )(?<!holders of the )(?<!shareholders of the )parent company(?!'s (equity|shareholders|owners))(?! (shareholders|owners|equity holders)\b)|condensed financial information of (the )?registrant|\bregistrant\b|schedule i\b|capogruppo|separate financial statements"
-               r"|bilancio separato|statutory financial statements|consolidating|guarantor|non-guarantor|\bissuer\b"
+               r"|statutory financial statements|consolidating|guarantor|non-guarantor|\bissuer\b"
                r"|summari[sz]ed (statements? of|financial|balance sheet|income statement)|summary of [\w ]{0,30}financial information"
                r"|results? of the segments?\b|\bby (operating |business |reportable )?segments?\b"
                r"|\b(reporting|information|figures|results?) (by|per) (divisions?|business (areas?|units?)|regions?)\b"   # ASSA ABLOY

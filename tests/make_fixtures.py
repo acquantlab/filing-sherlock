@@ -1,7 +1,6 @@
 """Synthetic inline XBRL filings for tests (fictional companies, made-up numbers).
 
     sec_10k.htm   SEC style: us-gaap, pages split by <hr style="page-break-after:always">
-    esef.xhtml    ESEF style: ifrs-full, pages are <div class="pageView">, comma decimals
 """
 from pathlib import Path
 
@@ -93,49 +92,7 @@ def sec():
     return f'<?xml version="1.0" encoding="utf-8"?><html {NS}><head><title>10-K</title><style>.x{{color:red}} .unused{{color:blue}}</style></head><body>{body}</body></html>'
 
 
-def esef():
-    g = "ifrs-full:"
-    fmt = "ixt:num-comma-decimal"
-    e = lambda n, c, v, **k: nf(n, c, v, unit="eur", fmt=fmt, dec="-3", scale="3", **k)
-    page = lambda inner: f'<div class="pageView" style="width:800px;height:1100px;position:relative">{inner}</div>'
-    tab = lambda rows: "<table>" + "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows) + "</table>"
-    p1 = '<p style="font-weight:bold">Annual Report 2025</p><p><ix:nonNumeric name="ifrs-full:NameOfReportingEntityOrOtherMeansOfIdentification" contextRef="Y25">Esempio Motori N.V.</ix:nonNumeric></p>'
-    p2 = '<p style="font-weight:bold">Consolidated income statement</p>' + tab([
-        ("Net revenues", e(g + "Revenue", "Y25", "6.677.000"), e(g + "Revenue", "Y24", "5.970.000")),
-        ("Cost of revenues", e(g + "CostOfSales", "Y25", "3.250.000"), e(g + "CostOfSales", "Y24", "3.000.000")),
-        ("EBIT", e(g + "ProfitLossFromOperatingActivities", "Y25", "1.900.000"), e(g + "ProfitLossFromOperatingActivities", "Y24", "1.600.000")),
-        ("Net financial expenses", e(g + "FinanceCosts", "Y25", "50.000"), e(g + "FinanceCosts", "Y24", "40.000")),
-        ("Profit before taxes", e(g + "ProfitLossBeforeTax", "Y25", "1.850.000"), e(g + "ProfitLossBeforeTax", "Y24", "1.560.000")),
-        ("Income tax expense", e(g + "IncomeTaxExpenseContinuingOperations", "Y25", "350.000"), e(g + "IncomeTaxExpenseContinuingOperations", "Y24", "300.000")),
-        ("Net profit", e(g + "ProfitLoss", "Y25", "1.500.000"), e(g + "ProfitLoss", "Y24", "1.260.000")),
-        ("Net profit attributable to owners of the parent", e(g + "ProfitLossAttributableToOwnersOfParent", "Y25", "1.490.000"), e(g + "ProfitLossAttributableToOwnersOfParent", "Y24", "1.250.000")),
-        ("Diluted earnings per share (in €)", nf(g + "DilutedEarningsLossPerShare", "Y25", "8,30", unit="eurps", dec="2", scale="0", fmt=fmt), nf(g + "DilutedEarningsLossPerShare", "Y24", "6,90", unit="eurps", dec="2", scale="0", fmt=fmt)),
-    ])
-    p3 = '<p style="font-weight:bold">Consolidated statement of financial position</p>' + tab([
-        ("Cash and cash equivalents", e(g + "CashAndCashEquivalents", "I25", "1.500.000"), e(g + "CashAndCashEquivalents", "I24", "1.400.000")),
-        ("Total assets", e(g + "Assets", "I25", "10.000.000"), e(g + "Assets", "I24", "9.000.000")),
-        ("Total equity", e(g + "Equity", "I25", "3.800.000"), e(g + "Equity", "I24", "3.400.000")),
-        ("Total liabilities", e(g + "Liabilities", "I25", "6.200.000"), e(g + "Liabilities", "I24", "5.600.000")),
-    ])
-    p4 = '<p style="font-weight:bold">Consolidated statement of cash flows</p>' + tab([
-        ("Cash flows from operating activities", e(g + "CashFlowsFromUsedInOperatingActivities", "Y25", "2.300.000"), e(g + "CashFlowsFromUsedInOperatingActivities", "Y24", "2.000.000")),
-        ("Investments in property, plant and equipment", "(" + e(g + "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "Y25", "900.000") + ")", "(" + e(g + "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "Y24", "800.000") + ")"),
-        ("Dividends paid", "(" + e(g + "DividendsPaidClassifiedAsFinancingActivities", "Y25", "550.000") + ")", "(" + e(g + "DividendsPaidClassifiedAsFinancingActivities", "Y24", "450.000") + ")"),
-    ])
-    header = (
-        '<div style="display:none"><ix:header><ix:resources>'
-        + ctx("Y25", "2025-01-01", "2025-12-31") + ctx("Y24", "2024-01-01", "2024-12-31")
-        + ctx("I25", instant="2025-12-31") + ctx("I24", instant="2024-12-31")
-        + '<xbrli:unit id="eur"><xbrli:measure>iso4217:EUR</xbrli:measure></xbrli:unit>'
-        + '<xbrli:unit id="eurps"><xbrli:divide><xbrli:unitNumerator><xbrli:measure>iso4217:EUR</xbrli:measure></xbrli:unitNumerator><xbrli:unitDenominator><xbrli:measure>xbrli:shares</xbrli:measure></xbrli:unitDenominator></xbrli:divide></xbrli:unit>'
-        + '</ix:resources></ix:header></div>'
-    )
-    body = header + page(p1) + page(p2) + page(p3) + page(p4)
-    return f'<?xml version="1.0" encoding="utf-8"?><html {NS}><head><title>ESEF</title></head><body>{body}</body></html>'
-
-
 if __name__ == "__main__":
     HERE.mkdir(exist_ok=True)
     (HERE / "sec_10k.htm").write_text(sec(), encoding="utf-8")
-    (HERE / "esef.xhtml").write_text(esef(), encoding="utf-8")
     print("ok")

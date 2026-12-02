@@ -20,7 +20,6 @@ from analyst import ai, financials as F, generic, ixbrl, market, pipeline, sourc
 def fixtures(tmp_path_factory):
     FIX.mkdir(exist_ok=True)
     (FIX / "sec_10k.htm").write_text(make_fixtures.sec(), encoding="utf-8")
-    (FIX / "esef.xhtml").write_text(make_fixtures.esef(), encoding="utf-8")
     pipeline.DOCS = tmp_path_factory.mktemp("docs")
 
 
@@ -51,15 +50,6 @@ def test_sec_metrics_checks_card():
     card = {t["key"]: t for t in F.card(m, dv, "USD")}
     assert card["revenue"]["display"] == "$120 mld" and card["revenue"]["yoy_display"] == "+20,0%"
     assert card["fcf"]["pages"] == [5]
-
-
-def test_esef_comma_decimals_and_ifrs():
-    d = parse("esef.xhtml")
-    assert len(d.pages) == 4
-    m = F.extract(d)["metrics"]
-    assert m["revenue"]["cur"]["value"] == 6_677_000_000
-    assert m["eps_diluted"]["cur"]["value"] == pytest.approx(8.30)
-    assert m["net_income"]["cur"]["value"] == 1_490_000_000      # attributable to owners first
 
 
 def test_italian_formatting():
@@ -107,17 +97,16 @@ def test_sec_user_agent_is_generic_by_default(monkeypatch):
     assert "@" in sources.sec_user_agent() and "example.com" in sources.sec_user_agent()
 
 
-def test_statement_labels_en_it():
+def test_statement_labels_us_only():
     from analyst import statements as S
-    assert S.match("Net sales") == "revenue" and S.match("Ricavi netti") == "revenue"
+    assert S.match("Net sales") == "revenue" and S.match("Ricavi netti") is None          # US filings only
     assert S.match("Net income attributable to shareholders") == "net_income"
-    assert S.match("Utile netto dell'esercizio") == "net_income"
     assert S.match("Net cash provided by operating activities") == "cfo"
-    assert S.match("Flusso di cassa netto generato dalle attività operative") == "cfo"
     assert S.match("Purchases of property, plant and equipment") == "capex"
     assert S.match("Total shareholders’ equity") == "equity"
     assert S.match("Letter to shareholders") is None
-    assert S.page_scale("(in millions of U.S. dollars)") == 1e6 and S.page_scale("(in migliaia di euro)") == 1e3
+    assert S.page_scale("(in millions of U.S. dollars)") == 1e6 and S.page_scale("($ in thousands)") == 1e3
+    assert S.page_scale("(in migliaia di euro)") == 1.0 and S.page_scale("EUR million") == 1.0
 
 
 def test_english_pdf_annual_report():

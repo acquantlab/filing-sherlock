@@ -1,11 +1,10 @@
 """Network access with a disk cache (.data/).
 
 SEC EDGAR     company list, submissions, filing documents (10-K, 10-Q, 20-F, 40-F)
-ESEF          filings.xbrl.org: European annual reports in inline XBRL
 Yahoo Finance search across every asset class and daily price history
 
 SEC asks for a User-Agent that identifies the caller: set SNIFFER_SEC_UA or
-"sec_user_agent" in ~/.report-sniffer/config.json. The default is generic.
+"sec_user_agent" in ~/.filing-sniffer/config.json. The default is generic.
 """
 from __future__ import annotations
 
@@ -26,11 +25,9 @@ from .i18n import ui
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = Path(os.environ.get("SNIFFER_DATA_DIR", ROOT / ".data"))
-CONFIG_FILE = Path.home() / ".report-sniffer" / "config.json"
-DEFAULT_SEC_UA = "ReportSniffer/1.0 (local research tool; report-sniffer@example.com)"
+CONFIG_FILE = Path.home() / ".filing-sniffer" / "config.json"
+DEFAULT_SEC_UA = "FilingSniffer/1.0 (local research tool; filing-sniffer@example.com)"
 BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
-# filings.xbrl.org answers 403 to browser-like User-Agents from scripts (seen in November 2026): name the tool instead
-TOOL_UA = "ReportSniffer/1.0 (+https://github.com/acquantlab/report-sniffer)"
 SEC_FORMS = ("10-K", "10-K/A", "20-F", "40-F", "10-Q", "S-1", "S-1/A", "F-1", "F-1/A", "424B4", "424B1")
 REG_FORMS = ("424B4", "424B1", "S-1/A", "S-1", "F-1/A", "F-1")        # IPO prospectuses and registration statements
 # the documents a user can pick: annual and quarterly reports, results releases (8-K item 2.02), prospectuses
@@ -69,7 +66,7 @@ def _cache_path(url: str) -> Path:
     return CACHE / "http" / h[:2] / h
 
 
-MAX_DOC = 400_000_000          # the largest ESEF reports run past 120 MB, mostly embedded images
+MAX_DOC = 400_000_000          # the largest filings with their exhibits and images
 
 
 def fetch(url: str, *, ttl: Optional[float] = DAY, max_bytes: int = MAX_DOC) -> bytes:
@@ -86,15 +83,13 @@ def fetch(url: str, *, ttl: Optional[float] = DAY, max_bytes: int = MAX_DOC) -> 
             time.sleep(wait)
         _last_sec = time.time()
         headers["User-Agent"] = sec_user_agent()
-    elif host.endswith("xbrl.org"):
-        headers["User-Agent"] = TOOL_UA
     else:
         headers["User-Agent"] = BROWSER_UA
     try:
         for attempt in range(4):
             with client().stream("GET", url, headers=headers) as r:
                 if r.status_code in (429, 502, 503) and attempt < 3:
-                    # busy or rate-limited (filings.xbrl.org, SEC): wait as asked, then try again
+                    # busy or rate-limited (SEC): wait as asked, then try again
                     try:
                         wait = min(20.0, float(r.headers.get("retry-after") or 0)) or 1.5 * 2 ** attempt
                     except ValueError:
@@ -286,88 +281,6 @@ def sec_release(url: str) -> str:
     return best if best.startswith("http") else "https://www.sec.gov" + best
 
 
-# ---------------------------------------------------------------- ESEF (filings.xbrl.org)
-
-XBRL_ORG = "https://filings.xbrl.org"
-
-
-def esef_entities(name: str, limit: int = 8) -> list[dict]:
-    name = name.strip()
-    if not name:
-        return []
-    if re.fullmatch(r"[0-9A-Z]{20}", name.upper()):          # LEI
-        flt = [{"name": "identifier", "op": "eq", "val": name.upper()}]
-    else:
-        flt = [{"name": "name", "op": "ilike", "val": f"%{name}%"}]
-    url = f"{XBRL_ORG}/api/entities?" + urlencode({"filter": json.dumps(flt), "page[size]": 100})
-    out = []
-    for e in fetch_json(url, ttl=7 * DAY).get("data", []):
-        a = e.get("attributes", {})
-        lei = a.get("identifier") or e.get("id")
-        if lei:
-            out.append({"lei": lei, "name": a.get("name", ""), "country": a.get("country", "")})
-    # the name as a word first ("Eni S.p.A." before "Renishaw", "Terna" before "Credit Suisse International"),
-    # then the name it starts with, then the shortest: "Ferrari N.V." before "Ferrari Group plc"
-    word = re.compile(r"(?<![a-z0-9])" + re.escape(name.lower()) + r"(?![a-z0-9])")
-    out.sort(key=lambda x: (not word.search(x["name"].lower()), not x["name"].lower().startswith(name.lower()), len(x["name"])))
-    return out[:limit]
-
-
-def esef_filings(lei: str) -> list[dict]:
-    data = fetch_json(f"{XBRL_ORG}/api/entities/{quote(lei)}/filings?page[size]=50", ttl=DAY)
-    out = []
-    for f in data.get("data", []):
-        a = f.get("attributes", {})
-        rep = a.get("report_url")
-        if not rep:
-            continue
-        out.append({
-            "source": "esef",
-            "form": "ESEF",
-            "period": a.get("period_end", ""),
-            "filed": (a.get("date_added") or "")[:10],
-            "url": rep if rep.startswith("http") else XBRL_ORG + rep,
-            "errors": a.get("error_count", 0),
-            "lang": a.get("language") or "",
-        })
-    out.sort(key=lambda x: (x["period"], x["filed"]), reverse=True)
-    return out
-
-
-def esef_documents(query: str) -> dict:
-    """Every report filings.xbrl.org has for the issuer (one per period and language), newest first."""
-    ents = esef_entities(query)
-    if not ents:
-        raise SourceError(ui("Nessun emittente ESEF trovato per «{q}» su filings.xbrl.org.", "No ESEF issuer found for \"{q}\" on filings.xbrl.org.", q=query))
-    ent = ents[0]
-    seen, docs = set(), []
-    for f in esef_filings(ent["lei"]):
-        key = (f["period"], f["lang"])
-        if key in seen:
-            continue
-        seen.add(key)
-        year = f["period"][:4]
-        f.update(company=ent["name"], what=ui("Relazione finanziaria annuale {y}", "Annual financial report {y}", y=year))
-        docs.append(f)
-    return {"company": ent["name"], "documents": docs}
-
-
-ESEF_DOC_URL = re.compile(r"^https://filings\.xbrl\.org/[\w./%-]+$")
-
-
-def esef_latest(query: str) -> dict:
-    ents = esef_entities(query)
-    if not ents:
-        raise SourceError(ui("Nessun emittente ESEF trovato per «{q}» su filings.xbrl.org.", "No ESEF issuer found for \"{q}\" on filings.xbrl.org.", q=query))
-    ent = ents[0]
-    fil = esef_filings(ent["lei"])
-    if not fil:
-        raise SourceError(ui("Nessuna relazione ESEF pubblicata per {name}.", "No ESEF report published for {name}.", name=ent["name"]))
-    best = fil[0]
-    best["company"] = ent["name"]
-    return best
-
-
 # ---------------------------------------------------------------- Yahoo Finance
 
 def quote_type(key: str) -> str:
@@ -554,6 +467,8 @@ def yahoo_search(query: str, limit: int = 10) -> list[dict]:
         sym = r.get("symbol")
         if not sym:
             continue
+        if r.get("quoteType") in ("EQUITY", "ETF", "MUTUALFUND") and "." in sym:
+            continue                     # US markets only: a listing abroad has its exchange after a dot ("ENI.MI", "SAP.DE")
         out.append({
             "symbol": sym,
             "name": r.get("longname") or r.get("shortname") or sym,

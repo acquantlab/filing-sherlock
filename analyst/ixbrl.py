@@ -1,7 +1,7 @@
 """Inline XBRL (iXBRL) document -> pages, tagged facts and headings.
 
-Works for SEC filings (10-K, 10-Q, 20-F, 40-F; us-gaap / ifrs-full taxonomies) and
-European ESEF annual reports (ifrs-full). Every number the report uses is an
+Works for SEC filings (10-K, 10-Q, 20-F, 40-F; us-gaap, and ifrs-full for the foreign
+issuers listed in the US that file 20-F or 40-F). Every number the report uses is an
 ix:nonFraction tag in the filing, so its value AND its exact place on the page are
 known without guessing: the sniffer goes to the very element that holds it.
 
@@ -24,7 +24,7 @@ DEI_KEYS = {
     "NameOfReportingEntityOrOtherMeansOfIdentification", "DescriptionOfPresentationCurrency",
     "DomicileOfEntity", "LegalFormOfEntity", "CountryOfIncorporation",
 }
-ASSET_HOSTS = ("www.sec.gov", "sec.gov", "filings.xbrl.org")
+ASSET_HOSTS = ("www.sec.gov", "sec.gov")
 
 
 @dataclass

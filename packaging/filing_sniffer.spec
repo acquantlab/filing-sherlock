@@ -1,5 +1,5 @@
-# PyInstaller recipe for the desktop app:   pyinstaller --noconfirm packaging/report_sniffer.spec
-# Output: dist/ReportSniffer/ (Windows, Linux) or "dist/Report Sniffer.app" (macOS).
+# PyInstaller recipe for the desktop app:   pyinstaller --noconfirm packaging/filing_sniffer.spec
+# Output: dist/FilingSniffer/ (Windows, Linux) or "dist/Filing Sniffer.app" (macOS).
 import sys
 from pathlib import Path
 
@@ -45,12 +45,12 @@ if sys.platform.startswith("linux"):
     a.binaries = [x for x in a.binaries if not drop.search(x[0].replace("\\", "/"))]
     a.datas = [x for x in a.datas if not drop.search(x[0].replace("\\", "/"))]
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, exclude_binaries=True, name="ReportSniffer", console=False, icon=ICON)
-coll = COLLECT(exe, a.binaries, a.datas, name="ReportSniffer")
+exe = EXE(pyz, a.scripts, exclude_binaries=True, name="FilingSniffer", console=False, icon=ICON)
+coll = COLLECT(exe, a.binaries, a.datas, name="FilingSniffer")
 if sys.platform == "darwin":
     # a regular app: its own window, Dock icon and menu bar
-    # the version shown by "About Report Sniffer" in the app menu (and by Finder's Get Info)
+    # the version shown by "About Filing Sniffer" in the app menu (and by Finder's Get Info)
     VER = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    app = BUNDLE(coll, name="Report Sniffer.app", icon=ICON, bundle_identifier="com.acquantlab.reportsniffer", version=VER,
-                 info_plist={"CFBundleDisplayName": "Report Sniffer", "NSHighResolutionCapable": True,
+    app = BUNDLE(coll, name="Filing Sniffer.app", icon=ICON, bundle_identifier="com.acquantlab.filingsniffer", version=VER,
+                 info_plist={"CFBundleDisplayName": "Filing Sniffer", "NSHighResolutionCapable": True,
                              "CFBundleShortVersionString": VER, "CFBundleVersion": VER})

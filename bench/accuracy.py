@@ -1,4 +1,4 @@
-"""Accuracy benchmark: how many of the figures Report Sniffer reads from untagged PDFs are right.
+"""Accuracy benchmark: how many of the figures Filing Sniffer reads from untagged PDFs are right.
 
 The documents are the 10-K PDFs of FinanceBench (github.com/patronus-ai/financebench: 269 annual reports of 32 US
 companies, 2015-2023), read by rules, with no AI. Each figure the app reads from the statements (revenue, net
@@ -65,9 +65,7 @@ EXTRA = {
     "operating_income": ["OperatingIncomeLoss"],
     "pretax_income": ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
                       "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
-                      "IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic", "IncomeLossBeforeIncomeTaxes",
-                      # a company's own IFRS extension for the line it prints (Greek ESEF: "before tax from continuing operations")
-                      "ProfitLossBeforeTaxContinuingOperations"],
+                      "IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic", "IncomeLossBeforeIncomeTaxes"],
     "net_income": ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "NetIncomeLossAttributableToParent",
                    "IncomeLossFromContinuingOperations"],
     "eps_diluted": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "IncomeLossFromContinuingOperationsPerDilutedShare"],
@@ -246,7 +244,7 @@ def read(doc: str):
             label = re.split(r"\s[(\$—–-]*\d", line, maxsplit=1)[0]
             # not a guarantor table's row (parent, guarantors, others, eliminations, total: five columns or more)
             rest = line[len(label):]
-            # printed with an amount, not a note number alone (an ESEF print that lost the figures of a column: ASML)
+            # printed with an amount, not a note number alone (a print that lost the figures of a column)
             amount = re.search(r"\d[,. ]\d{3}|\d[.,]\d|\d{3}", rest)
             if label != line and amount and len(re.findall(r"\(?\d[\d,]*\)?", rest)) <= 4:
                 k = statements.match(label)

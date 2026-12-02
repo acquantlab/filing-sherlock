@@ -152,8 +152,6 @@ function renderResults(res) {
   if (res.sec.length) parts.push(group(tr("g_sec"), tr("g_sec_src"), res.sec.map((c) =>
     hit({ kind: "sec", query: c.ticker || String(c.cik) }, c.name, c.ticker || `CIK ${c.cik}`,
       c.ticker ? tr("read_filing") : `${tr("sec_noticker", c.form)} · ${tr("read_filing")}`))));
-  if (res.esef.length) parts.push(group(tr("g_esef"), tr("g_esef_src"), res.esef.map((e) =>
-    hit({ kind: "esef", query: e.lei }, e.name, e.country, tr("read_report")))));
   if (res.market.length) parts.push(group(tr("g_market"), tr("g_market_src"), res.market.map((m) =>
     hit({ kind: "market", symbol: m.symbol }, m.name, m.symbol, `${m.type_label}${m.exchange ? " · " + m.exchange : ""} · ${tr("read_filing")}`))));
   if (!parts.length) parts.push(`<p class="empty">${esc(tr("no_results"))}</p>`);
@@ -161,7 +159,7 @@ function renderResults(res) {
   return parts.join("");
 }
 function group(title, src, items) {
-  return `<div class="group"><h3>${esc(title)} <span class="src">· ${esc(src)}</span></h3>${items.slice(0, 6).join("")}</div>`;
+  return `<div class="group"><h3>${esc(title)} <span class="src">${esc(src)}</span></h3>${items.slice(0, 6).join("")}</div>`;
 }
 function hit(req, name, tk, what) {
   const q = new URLSearchParams({ kind: req.kind, query: req.query || "", symbol: req.symbol || "" });
@@ -196,7 +194,7 @@ async function toggleDocs(btn) {
   }
 }
 
-// download the original document (SEC filing, ESEF report, or prices as CSV) without leaving the page
+// download the original document (SEC filing, or prices as CSV) without leaving the page
 async function downloadOriginal(btn) {
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = tr("orig_busy");

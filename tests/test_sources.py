@@ -1,4 +1,4 @@
-"""Network layer against simulated SEC, filings.xbrl.org and Yahoo responses (shapes of the real APIs)."""
+"""Network layer against simulated SEC and Yahoo responses (shapes of the real APIs)."""
 import json
 import sys
 from pathlib import Path
@@ -15,12 +15,6 @@ SUBMISSIONS = {"cik": "0001045810", "name": "NVIDIA CORP", "tickers": ["NVDA"], 
     "accessionNumber": ["0001045810-26-000101", "0001045810-26-000052"], "filingDate": ["2026-08-27", "2026-02-25"],
     "reportDate": ["2026-07-26", "2026-01-25"], "form": ["10-Q", "10-K"],
     "primaryDocument": ["nvda-20260726.htm", "nvda-20260125.htm"], "isInlineXBRL": [1, 1]}}}
-ESEF_ENTITIES = {"data": [{"type": "entity", "id": "1234", "attributes": {"identifier": "549300ZTFBTXS1XOSZ93", "name": "Ferrari N.V."}}]}
-ESEF_FILINGS = {"data": [
-    {"type": "filing", "id": "1", "attributes": {"period_end": "2024-12-31", "date_added": "2025-03-01 10:00:00",
-                                                  "report_url": "/549300ZTFBTXS1XOSZ93/2024-12-31/ESEF/NL/0/ferrari-2024.xhtml", "error_count": 0}},
-    {"type": "filing", "id": "2", "attributes": {"period_end": "2025-12-31", "date_added": "2026-03-01 10:00:00",
-                                                  "report_url": "/549300ZTFBTXS1XOSZ93/2025-12-31/ESEF/NL/0/ferrari-2025.xhtml", "error_count": 0}}]}
 
 
 def chart(n=400):
@@ -42,10 +36,6 @@ def net(tmp_path, monkeypatch):
             return httpx.Response(200, json=TICKERS)
         if u.startswith("https://data.sec.gov/submissions/CIK0001045810.json"):
             return httpx.Response(200, json=SUBMISSIONS)
-        if u.startswith("https://filings.xbrl.org/api/entities?"):
-            return httpx.Response(200, json=ESEF_ENTITIES)
-        if u.startswith("https://filings.xbrl.org/api/entities/549300ZTFBTXS1XOSZ93/filings"):
-            return httpx.Response(200, json=ESEF_FILINGS)
         if u.startswith("https://fc.yahoo.com"):
             return httpx.Response(404, headers={"set-cookie": "A3=abc; Domain=.yahoo.com; Path=/"})
         if "api.exchange.coinbase.com/products/BTC-USD/candles" in u:
@@ -87,14 +77,6 @@ def test_sec(net):
     assert f["form"] == "10-K" and f["url"] == "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260125.htm"
     sec_calls = [c for c in net if "sec.gov" in c[0]]
     assert all("@" in ua for _, ua in sec_calls)        # SEC requires a contact in the User-Agent
-
-
-def test_esef(net):
-    f = sources.esef_latest("ferrari")
-    assert f["period"] == "2025-12-31"
-    assert f["url"] == "https://filings.xbrl.org/549300ZTFBTXS1XOSZ93/2025-12-31/ESEF/NL/0/ferrari-2025.xhtml"
-    # filings.xbrl.org refuses browser-like User-Agents (403): the tool names itself
-    assert all(ua.startswith("ReportSniffer/") for u, ua in net if "xbrl.org" in u)
 
 
 def test_yahoo_recovers_from_429_with_crumb(net):
@@ -151,8 +133,8 @@ def test_pre_ipo_company_and_prospectus(tmp_path, monkeypatch):
     assert f["form"] == "S-1/A" and f["url"].endswith("/000200000126000009/lumen-s1a.htm")
 
 
-def test_document_picker_sec_and_esef(tmp_path, monkeypatch):
-    """Quarterly reports, results releases (8-K item 2.02 → exhibit 99.1) and earlier ESEF years, chosen from a list."""
+def test_document_picker_sec(tmp_path, monkeypatch):
+    """Quarterly reports and results releases (8-K item 2.02 → exhibit 99.1), chosen from a list."""
     subs = {"cik": "0000320193", "name": "Apple Inc.", "tickers": ["AAPL"], "filings": {"recent": {
         "accessionNumber": ["0000320193-26-000020", "0000320193-26-000018", "0001140361-26-015711", "0000320193-25-000079"],
         "filingDate": ["2026-07-31", "2026-07-30", "2026-04-20", "2025-10-31"], "reportDate": ["2026-06-27", "2026-07-30", "2026-04-17", "2025-09-27"],
@@ -171,11 +153,6 @@ def test_document_picker_sec_and_esef(tmp_path, monkeypatch):
       <tr><td>Income before provision for income taxes</td><td>31,200</td><td>28,031</td></tr>
       <tr><td>Provision for income taxes</td><td>6,200</td><td>4,597</td></tr><tr><td>Net income</td><td>$ 25,000</td><td>$ 23,434</td></tr>
       <tr><td>Diluted</td><td>$ 1.68</td><td>$ 1.57</td></tr></table></body></html>"""
-    filings = {"data": [
-        {"type": "filing", "id": str(i), "attributes": {"period_end": p, "date_added": d, "report_url": f"/549300ZTFBTXS1XOSZ93/{p}/ESEF/NL/0/f-{p[:4]}{s}.xhtml",
-                                                         "error_count": 0, "language": "en"}}
-        for i, (p, d, s) in enumerate([("2025-12-31", "2026-03-01 10:00:00", ""), ("2025-12-31", "2026-02-20 10:00:00", "-old"),
-                                       ("2024-12-31", "2025-03-01 10:00:00", "")])]}
     calls = []
 
     def handler(req: httpx.Request):
@@ -189,10 +166,6 @@ def test_document_picker_sec_and_esef(tmp_path, monkeypatch):
             return httpx.Response(200, text=index)
         if u == "https://www.sec.gov/Archives/edgar/data/320193/000032019326000018/a8-kex991q3.htm":
             return httpx.Response(200, text=release)
-        if u.startswith("https://filings.xbrl.org/api/entities?"):
-            return httpx.Response(200, json=ESEF_ENTITIES)
-        if u.startswith("https://filings.xbrl.org/api/entities/549300ZTFBTXS1XOSZ93/filings"):
-            return httpx.Response(200, json=filings)
         return httpx.Response(404)
 
     monkeypatch.setattr(sources, "CACHE", tmp_path)
@@ -214,10 +187,6 @@ def test_document_picker_sec_and_esef(tmp_path, monkeypatch):
     assert card["revenue"]["display"] == "$98.0B" and card["revenue"]["yoy_display"] == "+4.2%"
     assert card["revenue"]["vs"] == "3M to Jun 2025"            # Apple's third fiscal quarter: not called "Q2"
 
-    esef = sources.esef_documents("549300ZTFBTXS1XOSZ93")
-    assert [d["period"] for d in esef["documents"]] == ["2025-12-31", "2024-12-31"]          # one per year and language
-    assert esef["documents"][0]["url"].endswith("f-2025.xhtml") and esef["documents"][1]["what"] == "Annual financial report 2024"
-
     import server
     from fastapi.testclient import TestClient
     monkeypatch.setattr(server, "_need_ai", lambda: None)
@@ -227,6 +196,6 @@ def test_document_picker_sec_and_esef(tmp_path, monkeypatch):
     assert client.get("/api/documents", params={"kind": "market", "query": "x"}).status_code == 400
     # a chosen document must come from the archive it was listed from
     assert client.post("/api/analyze", json={"kind": "sec", "query": "AAPL", "url": "https://evil.example/x.htm"}).status_code == 400
-    assert client.post("/api/analyze", json={"kind": "esef", "query": "x", "url": "https://www.sec.gov/Archives/edgar/data/1/000000000000000001/a.htm"}).status_code == 400
+    assert client.post("/api/analyze", json={"kind": "esef", "query": "x"}).status_code == 400             # no European reports
     r = client.get("/api/original", params={"kind": "sec", "query": "AAPL", "url": eight_k, "form": "8-K"})
     assert r.status_code == 200 and b"third quarter" in r.content and "a8-kex991q3.htm" in r.headers["content-disposition"]

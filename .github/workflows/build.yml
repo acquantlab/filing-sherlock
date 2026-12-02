@@ -44,7 +44,7 @@ jobs:
           if [ "$REPLACE" = "true" ] && gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --cleanup-tag --yes
           fi
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Report Sniffer $TAG" --generate-notes
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Filing Sniffer $TAG" --generate-notes
 
   build:
     needs: release
@@ -53,9 +53,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, name: windows-x64, bin: "dist/ReportSniffer/ReportSniffer.exe" }
-          - { os: macos-latest, name: macos-arm64, bin: "dist/Report Sniffer.app/Contents/MacOS/ReportSniffer" }
-          - { os: ubuntu-24.04, name: linux-x64, bin: "dist/ReportSniffer/ReportSniffer" }
+          - { os: windows-latest, name: windows-x64, bin: "dist/FilingSniffer/FilingSniffer.exe" }
+          - { os: macos-latest, name: macos-arm64, bin: "dist/Filing Sniffer.app/Contents/MacOS/FilingSniffer" }
+          - { os: ubuntu-24.04, name: linux-x64, bin: "dist/FilingSniffer/FilingSniffer" }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -68,7 +68,7 @@ jobs:
       - name: Install
         run: python -m pip install -r requirements.txt pyinstaller
       - name: Build
-        run: pyinstaller --noconfirm packaging/report_sniffer.spec
+        run: pyinstaller --noconfirm packaging/filing_sniffer.spec
       - name: Check that the app starts
         env:
           SNIFFER_PORT: "8791"
@@ -76,28 +76,28 @@ jobs:
           "${{ matrix.bin }}" --selftest
           "${{ matrix.bin }}" --no-window &
           for i in $(seq 1 60); do curl -fs http://127.0.0.1:8791/api/status >/dev/null && break; sleep 1; done
-          curl -fs http://127.0.0.1:8791/ | grep -q "Report Sniffer"
+          curl -fs http://127.0.0.1:8791/ | grep -q "Filing Sniffer"
           curl -fs http://127.0.0.1:8791/static/sniffer.js >/dev/null
           curl -fs -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1:8791/api/quit
       - name: Show the app log
         if: always()
-        run: cat ~/.report-sniffer/app.log || true
+        run: cat ~/.filing-sniffer/app.log || true
       - name: Archive
         run: |
           cd dist
           case "${{ matrix.name }}" in
-            windows-*) 7z a -bso0 "../ReportSniffer-${{ matrix.name }}.zip" ReportSniffer ;;
-            macos-*) ditto -c -k --keepParent "Report Sniffer.app" "../ReportSniffer-${{ matrix.name }}.zip" ;;
-            linux-*) tar -czf "../ReportSniffer-${{ matrix.name }}.tar.gz" ReportSniffer ;;
+            windows-*) 7z a -bso0 "../FilingSniffer-${{ matrix.name }}.zip" FilingSniffer ;;
+            macos-*) ditto -c -k --keepParent "Filing Sniffer.app" "../FilingSniffer-${{ matrix.name }}.zip" ;;
+            linux-*) tar -czf "../FilingSniffer-${{ matrix.name }}.tar.gz" FilingSniffer ;;
           esac
       - uses: actions/upload-artifact@v4
         with:
-          name: ReportSniffer-${{ matrix.name }}
-          path: ReportSniffer-${{ matrix.name }}.*
+          name: FilingSniffer-${{ matrix.name }}
+          path: FilingSniffer-${{ matrix.name }}.*
           if-no-files-found: error
       - name: Publish on the release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.version || github.ref_name }}
-        run: gh release upload "$TAG" ReportSniffer-${{ matrix.name }}.* --clobber
+        run: gh release upload "$TAG" FilingSniffer-${{ matrix.name }}.* --clobber

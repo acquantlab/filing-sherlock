@@ -437,7 +437,7 @@ def is_ixbrl(data: bytes) -> bool:
 # ---------------------------------------------------------------- entry points
 
 def run(req: dict, progress: Progress) -> dict:
-    """req: {"kind": "sec"|"esef"|"market"|"url"|"upload"|"upload_ref", "lang": "it"|"en", ...}"""
+    """req: {"kind": "sec"|"market"|"url"|"upload"|"upload_ref", "lang": "it"|"en", ...}"""
     lang = req.get("lang") if req.get("lang") in LANGS else system_lang()
     if req["kind"] == "upload":
         # keep the file so the report can be rebuilt in the other language
@@ -524,16 +524,6 @@ def _run(req: dict, data: Optional[bytes], lang: str, progress: Progress) -> dic
             return from_ixbrl(data, f["url"], meta, progress)
         # registration statements (S-1, F-1, 424B prospectuses) are often not tagged
         return from_generic(data, f.get("company") or f["url"].rsplit("/", 1)[-1], f["url"], meta, progress)
-    if kind == "esef":
-        progress(ui("Cerco la relazione ESEF su filings.xbrl.org", "Looking for the ESEF report on filings.xbrl.org"), 0.08)
-        f = sources.esef_latest(req["query"]) if not req.get("url") else {"url": req["url"]}
-        aid = _id("esef", f["url"], lang)
-        if (hit := load(aid)) and not req.get("refresh"):
-            return hit
-        progress(ui("Scarico la relazione annuale (può pesare decine di MB)", "Downloading the annual report (it can be tens of MB)"), 0.18)
-        data = sources.fetch(f["url"], ttl=None)
-        meta = {"id": aid, "url": f["url"], "form": "ESEF", "company": f.get("company", ""), "source_label": "filings.xbrl.org"}
-        return from_ixbrl(data, f["url"], meta, progress)
     if kind == "market":
         sym = req["symbol"].strip()
         aid = _id("market", sym.upper(), _today(), lang)
