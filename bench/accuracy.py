@@ -341,7 +341,13 @@ def close(a: float, g: float, display: str, key: str, slack: float = 1.0) -> boo
 
 # a document line that differs from the tagged total, by the document's own layout (checked by hand)
 EXPLAINED = {("AMD_2022_10K", "cost_of_revenue", "cur"): "the statement prints amortisation of acquired intangibles (1,448) on its own line; "
-                                                          "the tagged CostOfGoodsAndServicesSold includes it"}
+                                                          "the tagged CostOfGoodsAndServicesSold includes it",
+             # bench/edgar.py: the line read is the one the statement prints; the company files it under no standard concept
+             **{("EDGAR_XOM_2025_10K", "revenue", w): "'Sales and other operating revenue' (323,905), the line without other income "
+                                                      "(as ConocoPhillips tags it); ExxonMobil tags Revenues on 'Total revenues and other income'"
+                for w in ("cur", "prev")},
+             **{("EDGAR_CVX_2025_10K", "cash", w): "the balance sheet's 'Cash and cash equivalents' (6,293); Chevron files only the "
+                                                   "total with restricted cash (7,285) under a standard concept" for w in ("cur", "prev")}}
 
 
 def judge(key, o, cands, alt=None) -> str:

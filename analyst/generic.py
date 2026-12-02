@@ -259,6 +259,7 @@ def pdf_document(data: bytes, img_dir: Path, img_url: str, on_ocr=None) -> dict:
                 fid = len(facts)
                 facts.append({"id": fid, "label": f["label"] or t("Cifra", "Figure"), "value": f["value"], "display": wd["t"], "page": i + 1,
                               "kind": "num", "col": "Valore", "key": f["score"] >= 2, "score": f["score"], "inline": f["inline"],
+                              "summed": f.get("summed", False),
                               "x1": round(wd["x"] + wd["w"], 1), "y": round(wd["y"] + wd["h"] / 2, 1)})
                 attrs = f' class="w xf" data-f="{fid}"'
             elif id(wd) in line_heads:
@@ -534,6 +535,8 @@ def _label_figures(words: list[dict], sep: Optional[str] = None) -> list[dict]:
                     break
             label_words = [w["t"] for w in ln[start:k] if not is_figure(w["t"]) and not re.fullmatch(r"[\W\d]+", w["t"])][-24:]
             label = unsplit(" ".join(label_words))
+            named = re.fullmatch(r"total", label, re.I) and li > 0 and _named_total(lines, li, sep)
+            label = named or label
             nxt = lines[li + 1] if li + 1 < len(lines) else []
             if not label and nxt and 0 < nxt[0]["y"] - wd["y"] < 0.8 * wd["h"] and not any(is_figure(w["t"]) for w in nxt):
                 # a row set a hair above its label (Bank of Cyprus' "114.0 109.0" / "Diluted profit per share …"): that label
@@ -573,7 +576,7 @@ def _label_figures(words: list[dict], sep: Optional[str] = None) -> list[dict]:
                 sc += 0.5
             # a number in a sentence, not a table cell: "net of $35, $46 and $32, respectively", "2022, $1; 2021, $2"
             inline = _in_text(ln, k)
-            out.append({"word": wd, "label": label[:120], "value": v, "score": sc, "inline": inline})
+            out.append({"word": wd, "label": label[:120], "value": v, "score": sc, "inline": inline, "summed": bool(named)})
     return out
 
 
@@ -588,6 +591,30 @@ def _in_text(ln: list[dict], k: int) -> bool:
     nxt = ln[k + 1]["t"] if near else ""
     prv = ln[k - 1]["t"] if k > 0 else ""
     return bool(re.search(r"[,;]$", t) or nxt[:1].islower() or re.fullmatch(r"(19|20)\d\d[,:;]?", prv))
+
+
+def _named_total(lines: list[list[dict]], li: int, sep: Optional[str]) -> str:
+    """A row labelled "Total" alone is the total of the heading its rows sit under, when they add up to it: "Total Net
+    Sales and Revenues" for "Net Sales and Revenues" / "Net sales …" / "Finance and interest income …" / "Total …" (Deere)."""
+    def amounts(ln):
+        return [parse_loose(w["t"], sep) for w in ln if is_figure(w["t"]) and not re.fullmatch(r"\(\d\)", w["t"])]
+    total, sums, rows = amounts(lines[li]), None, 0
+    for j in range(li - 1, max(-1, li - 30), -1):
+        words = [w["t"] for w in lines[j] if not is_figure(w["t"]) and w["t"] not in ("$", "€", "£")]
+        t = re.sub(r"\s+", " ", " ".join(words)).strip(" :")
+        if any(is_figure(w["t"]) for w in lines[j]):
+            row = amounts(lines[j])
+            if re.match(r"total\b", t, re.I) or len(row) != len(total) or None in row:
+                return ""                               # the section above has its own total, or a row with a cell empty
+            sums = [a + b for a, b in zip(sums or [0.0] * len(row), row)]
+            rows += 1
+            continue
+        if rows < 2 or not t or len(t) > 60 or not t[:1].isupper() or re.search(r"\d|\.$", t) or WRAPS.search(t):
+            return ""                                   # a wrapped label or a sentence, not a section heading
+        if None in total or any(abs(s - v) > 0.5 for s, v in zip(sums, total)):
+            return ""                                   # its rows do not add up to it: not the total of that heading
+        return "Total " + t
+    return ""
 
 
 def _section_total(lines: list[list[dict]], li: int) -> str:

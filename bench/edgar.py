@@ -10,6 +10,7 @@ Cache in bench/.cache/edgar/; SNIFFER_SEC_UA as for bench/accuracy.py. JOBS=4 pr
 """
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -32,6 +33,7 @@ def _ciks() -> dict:
 
 
 A.CIK.update(_ciks())                                  # A.run_doc finds the company's CIK by its name: here, the ticker
+A.CIK["XOM"] = 34088                                   # Exxon Mobil Corp (the ticker now names a new holding without a 10-K yet)
 
 
 def latest_10k(ticker: str) -> dict:
@@ -41,8 +43,13 @@ def latest_10k(ticker: str) -> dict:
     for i, form in enumerate(r["form"]):
         if form == "10-K":
             accn = r["accessionNumber"][i].replace("-", "")
-            return {"doc": f"EDGAR_{ticker.replace('-', '')}_{r['reportDate'][i][:4]}_10K", "ticker": ticker, "fy": int(r["reportDate"][i][:4]),
-                    "url": f"https://www.sec.gov/Archives/edgar/data/{cik}/{accn}/{r['primaryDocument'][i]}"}
+            base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{accn}/"
+            # statements in the annual report filed beside the 10-K, as exhibit 13 or a second inline XBRL document
+            # ("ibm-20251231_d2.htm": IBM, Wells Fargo, Progressive): that document
+            items = json.loads(A.get(base + "index.json", DIR / f"idx{accn}.json"))["directory"]["item"]
+            ex13 = next((x["name"] for x in items if re.search(r"ex-?13(?!\d).*\.htm$|_d\d+\.htm$", x["name"], re.I)), None)
+            return {"doc": f"EDGAR_{ticker.replace('-', '')}_{r['reportDate'][i][:4]}_10K{'_EX13' if ex13 else ''}", "ticker": ticker,
+                    "fy": int(r["reportDate"][i][:4]), "url": base + (ex13 or r["primaryDocument"][i])}
     raise RuntimeError("no 10-K")
 
 
