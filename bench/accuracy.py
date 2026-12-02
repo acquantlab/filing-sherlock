@@ -347,7 +347,10 @@ EXPLAINED = {("AMD_2022_10K", "cost_of_revenue", "cur"): "the statement prints a
                                                       "(as ConocoPhillips tags it); ExxonMobil tags Revenues on 'Total revenues and other income'"
                 for w in ("cur", "prev")},
              **{("EDGAR_CVX_2025_10K", "cash", w): "the balance sheet's 'Cash and cash equivalents' (6,293); Chevron files only the "
-                                                   "total with restricted cash (7,285) under a standard concept" for w in ("cur", "prev")}}
+                                                   "total with restricted cash (7,285) under a standard concept" for w in ("cur", "prev")},
+             **{("EDGAR_COP_2025_10K", "opex_total", w): "the statement's 'Total costs and expenses' (48,892); ConocoPhillips tags "
+                                                         "OperatingCostsAndExpenses on one line of it, 'Production and operating expenses' (10,331)"
+                for w in ("cur", "prev")}}
 
 
 def judge(key, o, cands, alt=None) -> str:

@@ -47,7 +47,10 @@ def latest_10k(ticker: str) -> dict:
             # statements in the annual report filed beside the 10-K, as exhibit 13 or a second inline XBRL document
             # ("ibm-20251231_d2.htm": IBM, Wells Fargo, Progressive): that document
             items = json.loads(A.get(base + "index.json", DIR / f"idx{accn}.json"))["directory"]["item"]
-            ex13 = next((x["name"] for x in items if re.search(r"ex-?13(?!\d).*\.htm$|_d\d+\.htm$", x["name"], re.I)), None)
+            # the larger of the two: Wells Fargo's and Citigroup's "_d2" is only the 10-K's cross-reference index
+            size = {x["name"]: int(x.get("size") or 0) for x in items}
+            ex13 = next((x["name"] for x in items if re.search(r"ex-?13(?!\d).*\.htm$|_d\d+\.htm$", x["name"], re.I)
+                         and size[x["name"]] > size.get(r["primaryDocument"][i], 0)), None)
             return {"doc": f"EDGAR_{ticker.replace('-', '')}_{r['reportDate'][i][:4]}_10K{'_EX13' if ex13 else ''}", "ticker": ticker,
                     "fy": int(r["reportDate"][i][:4]), "url": base + (ex13 or r["primaryDocument"][i])}
     raise RuntimeError("no 10-K")

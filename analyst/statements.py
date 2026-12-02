@@ -112,7 +112,7 @@ PATTERNS: dict[str, list[str]] = {
     # (not a bank's "Purchases of FHLB stock", Schwab: Federal Home Loan Bank shares are an investment)
     "buybacks": [r"(?!.*\b(fhlb|federal (home loan banks?|reserve( banks?)?))\b)(payments for )?(repurchases?|purchases?) of ([\w&.'’-]+ ){0,4}?(common |ordinary |treasury |company )?(stock|shares)( for treasury| and other| - common)?", r"(anti-?dilutive )?share (buy-?backs?|repurchases?)( -)?( common)?(.*cancellations?)?",
                  r"acquisto (di )?azioni proprie"],
-    "dividends": [r"(cash )?dividends( paid)?( to (?!.*(non-?controlling|minority)).*)?( \(.*\))?", r"dividendi (pagati|distribuiti)"],
+    "dividends": [r"(cash )?dividends( paid)?( to (?!.*(non-?controlling|minority)).*)?( \(.*\))?", r"(cash )?dividends( paid)? on (common|ordinary) (stock|shares)", r"dividendi (pagati|distribuiti)"],
 }
 _COMPILED = {k: [re.compile(rf"^{p}$", re.I) for p in v] for k, v in PATTERNS.items()}
 PER_SHARE = {"eps_diluted"}
@@ -158,7 +158,7 @@ def _clean(label: str) -> str:
     return s
 
 
-_GLUE = {"of", "the", "to", "and", "in", "for", "from", "on", "by", "with", "at", "attributable", "&", "-", "–"}
+_GLUE = {"of", "the", "to", "and", "in", "for", "from", "on", "by", "with", "at", "attributable", "before", "after", "&", "-", "–"}
 
 
 COMPACT = {"totalequityandliabilities": "liab_and_equity", "totalliabilitiesandequity": "liab_and_equity", "totalassets": "total_assets",
@@ -1225,14 +1225,19 @@ def extract(facts: list[dict], page_text: dict[int, str], before: Optional[dict]
     # the same line on two rows of a page with other amounts: a part of each section, not the company's (Berkshire's balance
     # sheet: "Cash and cash equivalents" under "Insurance and Other:" and again under "Railroad, Utilities and Energy:")
     for g in list(groups):
-        if match(g[1]) in PER_SHARE | {"net_income"} or _clean(g[1]).startswith("total"):
+        if match(g[1]) in PER_SHARE | {"net_income"} or _clean(g[1]).startswith("total") or re.search(r"\bper (common |ordinary )?share\b", g[1], re.I):
             continue
         rows = {}
         for f in sorted(groups[g], key=lambda f: f.get("x1", 0)):
             if f.get("y") is not None:
                 rows.setdefault(round(f["y"]), []).append(f)
         full = [r for r in rows.values() if len(r) >= 2]
-        if len(full) >= 2 and len({round(r[0]["value"], 6) for r in full}) >= 2:
+        if len(full) < 2 or len({round(r[0]["value"], 6) for r in full}) < 2:
+            continue
+        # not a second table of the page, under its own period header (an earnings release's quarter, then its year)
+        t = raw.get(g[0], "")
+        at = [m.start() for m in re.finditer(r"\W+".join(map(re.escape, re.findall(r"\w+", g[1]))) + r"(?!\s*%)", t, re.I)]   # not its "Gross profit %" row
+        if len(at) >= 2 and not re.search(r"\b(19|20)\d\d\b|\b(months|weeks|quarters?|years?|periods?) ended\b", t[at[0]:at[-1]], re.I):
             del groups[g]
     note_col ={p: note_column(t) for p, t in page_text.items()}
     cols = {p: page_columns([f for f in facts if f["page"] == p], note_col[p]) for p in page_text}
@@ -1367,7 +1372,8 @@ def extract(facts: list[dict], page_text: dict[int, str], before: Optional[dict]
         return name.lower() if 3 <= len(name) <= 60 and re.search(r"[A-Za-z]{3}", name) \
             and not re.search(r"(?i)statement|consolidated|\d", name) else ""
     named = {p: entity(p) for p in sorted(page_text) if titled[p] >= 2}
-    main = next((e for e in named.values() if e), "")
+    said = [e for e in named.values() if e]
+    main = max(said, key=said.count) if said else ""                 # the entity most statements belong to
     for p, e in named.items():
         if e and e != main:
             titled[p] = 1
