@@ -6,7 +6,7 @@
 
 Report Sniffer reads financial documents (10-K, ESEF, PDFs, market data) and builds a live, cited report in a
 terminal-style interface. A desktop app with its own window for macOS, Windows and Linux; everything runs on your
-computer. Free and open source under the [MIT license](LICENSE).
+computer. Free and open source under the [Apache License 2.0](LICENSE).
 
 ![The sniffer reading the income statement and the cash flows of Netflix's 2022 10-K: every figure read stays highlighted on the original page while the report fills in](docs/screenshots/sniffer.gif)
 
@@ -466,7 +466,8 @@ responses; they need no network.
 
 ## License
 
-[MIT](LICENSE) © 2026 AC Quant Lab. Report Sniffer is not financial advice.
+[Apache License 2.0](LICENSE) © 2026 AC Quant Lab (see [NOTICE](NOTICE)); versions up to 2.2.44 were released under
+the MIT License. Report Sniffer is not financial advice.
 
 The fonts in `analyst/fonts/` keep their own licenses: Liberation Sans and Nanum Gothic under the SIL Open Font
 License 1.1, Droid Sans Fallback under the Apache License 2.0 (see [analyst/fonts/README.md](analyst/fonts/README.md)).
