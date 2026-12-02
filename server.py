@@ -1,4 +1,4 @@
-"""Report Sniffer local server: http://127.0.0.1:8765
+"""Filing Sniffer local server: http://127.0.0.1:8765
 
 Listens on localhost only. Long analyses run as background jobs the page polls. Documents are read by rules; the
 AI is optional and only adds context to an analysis (/api/context).
@@ -30,7 +30,7 @@ WEB = ROOT / "web"
 PORT = int(os.environ.get("SNIFFER_PORT", "8765"))
 MAX_UPLOAD = 400_000_000
 
-app = FastAPI(title="Report Sniffer", docs_url=None, redoc_url=None)
+app = FastAPI(title="Filing Sniffer", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 pool = ThreadPoolExecutor(max_workers=3)
 jobs: dict[str, dict] = {}
@@ -160,7 +160,7 @@ def ai_test():
 def _update_steps() -> dict:
     return {"download": ui("Scarico l'aggiornamento", "Downloading the update"),
             "check": ui("Verifico l'aggiornamento", "Checking the update"),
-            "restart": ui("Installo l'aggiornamento: Report Sniffer si riavvia", "Installing the update: Report Sniffer restarts"),
+            "restart": ui("Installo l'aggiornamento: Filing Sniffer si riavvia", "Installing the update: Filing Sniffer restarts"),
             "none": ui("Nessun aggiornamento disponibile.", "No update available."),
             "manual": ui("Questa copia non può aggiornarsi da sola: scarica la nuova versione dalla pagina delle versioni.",
                          "This copy cannot update itself: download the new version from the releases page."),
@@ -207,11 +207,11 @@ def _need_ai():
 def search(q: str):
     q = q.strip()[:80]
     if not q:
-        return {"sec": [], "esef": [], "market": [], "errors": []}
-    out, errors = {"sec": [], "esef": [], "market": []}, []
-    tasks = {"sec": lambda: sources.sec_search(q), "esef": lambda: sources.esef_entities(q, 6), "market": lambda: sources.yahoo_search(q)}
+        return {"sec": [], "market": [], "errors": []}
+    out, errors = {"sec": [], "market": []}, []
+    tasks = {"sec": lambda: sources.sec_search(q), "market": lambda: sources.yahoo_search(q)}
     futs = {k: pool.submit(contextvars.copy_context().run, f) for k, f in tasks.items()}      # errors in the interface language
-    names = {"sec": "SEC EDGAR", "esef": "filings.xbrl.org", "market": "Yahoo Finance"}
+    names = {"sec": "SEC EDGAR", "market": "Yahoo Finance"}
     for k, fut in futs.items():
         try:
             out[k] = fut.result(timeout=25)
@@ -227,18 +227,18 @@ def search(q: str):
 
 @app.get("/api/documents")
 def documents(kind: str, query: str):
-    """The documents of a search result to choose from: SEC filings (annual, quarterly, results, prospectuses) or ESEF years."""
-    if kind not in ("sec", "esef") or not query.strip():
+    """The documents of a search result to choose from: SEC filings (annual, quarterly, results, prospectuses)."""
+    if kind != "sec" or not query.strip():
         raise HTTPException(400, ui("richiesta non valida", "invalid request"))
     try:
-        return sources.sec_documents(query.strip()[:80]) if kind == "sec" else sources.esef_documents(query.strip()[:80])
+        return sources.sec_documents(query.strip()[:80])
     except sources.SourceError as e:
         raise HTTPException(502, str(e))
 
 
 def _doc_url(kind: str, url: str) -> str:
-    """A document chosen from a list: only SEC EDGAR archives and filings.xbrl.org reports."""
-    ok = sources.SEC_DOC_URL.match(url) if kind == "sec" else sources.ESEF_DOC_URL.match(url) if kind == "esef" else None
+    """A document chosen from a list: only SEC EDGAR archives."""
+    ok = sources.SEC_DOC_URL.match(url) if kind == "sec" else None
     if not ok:
         raise HTTPException(400, ui("indirizzo del documento non valido", "invalid document address"))
     return url
@@ -269,7 +269,7 @@ def _start(req: dict) -> str:
                 a = pipeline.add_context(req["id"], req["notes"], req["web"], progress)
             elif req["kind"] == "update":
                 updater.install(progress, _update_steps())
-                job.update(status="done", progress=1.0, step=ui("Report Sniffer si riavvia", "Report Sniffer restarts"))
+                job.update(status="done", progress=1.0, step=ui("Filing Sniffer si riavvia", "Filing Sniffer restarts"))
                 threading.Timer(1.5, os._exit, args=(0,)).start()     # the helper swaps the new version in once we quit
                 return
             else:
@@ -291,10 +291,10 @@ def _start(req: dict) -> str:
 async def analyze(request: Request):
     body = await json_body(request)
     kind = body.get("kind")
-    if kind not in ("sec", "esef", "market", "url"):
+    if kind not in ("sec", "market", "url"):
         raise HTTPException(400, ui("tipo di richiesta non valido", "invalid request type"))
     req = {k: body[k] for k in ("kind", "query", "symbol", "url", "form", "refresh", "lang") if k in body}
-    if kind in ("sec", "esef") and req.get("url"):
+    if kind == "sec" and req.get("url"):
         _doc_url(kind, str(req["url"]))
     return {"job": _start(req)}
 
@@ -389,7 +389,7 @@ EXPORTS = {
 
 
 @app.get("/api/doc/{aid}/{what}")
-def export(aid: str, what: str, theme: str = "terminal"):
+def export(aid: str, what: str, theme: str = "note"):
     """The report as a PDF or a PowerPoint deck in the app's style, or the figures as an Excel workbook (made by the server)."""
     if what not in EXPORTS:
         raise HTTPException(404, ui("formato non disponibile", "format not available"))
@@ -409,9 +409,9 @@ def export(aid: str, what: str, theme: str = "terminal"):
 
 @app.get("/api/original")
 def original(kind: str, query: str = "", symbol: str = "", url: str = "", form: str = ""):
-    """The original document behind a search result: the SEC filing, the ESEF report, or the price history as CSV."""
+    """The original document behind a search result: the SEC filing or the price history as CSV."""
     try:
-        if kind in ("sec", "esef") and url:
+        if kind == "sec" and url:
             _doc_url(kind, url)
         if kind == "sec":
             f = sources.sec_latest(query) if not url else {"url": url, "form": form, "ticker": query}
@@ -421,11 +421,6 @@ def original(kind: str, query: str = "", symbol: str = "", url: str = "", form: 
             ext = f["url"].rsplit(".", 1)[-1].lower() if "." in f["url"].rsplit("/", 1)[-1] else "htm"
             name = f"{query}-{f['url'].rsplit('/', 1)[-1]}" if url else f"{f.get('ticker') or query}-{f.get('form', 'filing')}-{f.get('period') or f.get('filed', '')}.{ext}"
             media = "text/html" if ext in ("htm", "html") else "application/octet-stream"
-        elif kind == "esef":
-            f = sources.esef_latest(query) if not url else {"url": url}
-            data = sources.fetch(f["url"], ttl=None)
-            fname = f["url"].rsplit("/", 1)[-1] or "report.xhtml"
-            name, media = fname, "application/xhtml+xml" if fname.endswith(("xhtml", "html")) else "application/octet-stream"
         elif kind == "market":
             h = sources.price_history(symbol)
             lines = ["date,close,currency,source"] + [f"{d},{v:.8g},{h.get('currency', '')},{h.get('source', '')}" for d, v in h["points"]]

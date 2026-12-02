@@ -1,10 +1,10 @@
-"""Report Sniffer as a desktop app: the entry point of the downloadable builds (packaging/report_sniffer.spec) and of
+"""Filing Sniffer as a desktop app: the entry point of the downloadable builds (packaging/filing_sniffer.spec) and of
 launch.py when it runs from the source.
 
 Starts the local server inside this process and shows it in the app's own window (desktop.py); closing the window
 quits. Where no window can be shown (no web view on the system) the page opens in a browser as before, and the app
 stops from "Quit" in the bottom bar of its home page. What the downloadable app would print goes to
-~/.report-sniffer/app.log. Starting it again while it runs opens one more window on it.
+~/.filing-sniffer/app.log. Starting it again while it runs opens one more window on it.
 
     --no-window    start the server only (also --no-browser)
     --selftest     check that everything the builds must contain is there, then exit
@@ -15,7 +15,9 @@ import threading
 import time
 from pathlib import Path
 
-HOME = Path.home() / ".report-sniffer"
+import analyst  # noqa: F401  (moves ~/.report-sniffer, the folder before the rename, to ~/.filing-sniffer)
+
+HOME = Path.home() / ".filing-sniffer"
 
 
 def selftest():

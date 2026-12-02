@@ -389,17 +389,6 @@ def test_a_scanned_statement_is_read_with_ocr(no_ai, tmp_path):
     assert m["eps_diluted"]["cur"] == 8.33 and m["diluted_shares"]["cur"] == 741_300_000
 
 
-def test_the_scales_european_reports_print():
-    """ESEF reports printed to PDF (bench/esef.py): d'Amico heads its statements "US$ Thousand"; others "EUR '000",
-    "TEUR", "kSEK", "€m", "SEKm", "MEUR", "DKK million"; a figure in a sentence is not a scale."""
-    for text, k in [("CONSOLIDATED INCOME STATEMENT US$ Thousand Note 2023 2022", 1e3), ("EUR '000 2023 2022", 1e3),
-                    ("(€000)", 1e3), ("in TEUR", 1e3), ("kSEK", 1e3), ("Amounts in EUR 1,000", 1e3), ("Thousand euros", 1e3),
-                    ("€m 2023 2022", 1e6), ("SEKm", 1e6), ("MEUR", 1e6), ("DKK million", 1e6), ("EUR m", 1e6),
-                    ("(In millions, except per share data)", 1e6), ("Revenue 538,954 Note 3", 1.0), ("Amounts in EUR", 1.0),
-                    ("a fee of EUR 1,000 per share", 1.0)]:
-        assert S.page_scale(text) == k, text
-
-
 def test_the_dollar_sign_as_ocr_reads_it():
     """PepsiCo's release read with OCR: "S" and "§" for "$", and "2,748S" — the amount with the next column's dollar
     sign glued to it, which is no number; a letter S in a label stays."""
@@ -410,7 +399,7 @@ def test_the_dollar_sign_as_ocr_reads_it():
 
 
 def test_european_amounts_dates_notes_and_percentages():
-    """ESEF reports printed to PDF (bench/esef.py): thousands set apart by a thin space ("9 118", AKVA); one amount
+    """Layouts of reports printed outside the US, which the PDF reader still handles (the app reads US filings only): thousands set apart by a thin space ("9 118", AKVA); one amount
     broken into touching pieces ("23,4" "79", "(77" ",573)", Luxembourg) — but not a note number next to an amount;
     "5.045" EPS where thousands are "1,234"; dates with dots heading the columns ("31.12.23 31.12.22 30.09.23",
     Denmark); a decimal note number ("Cost of goods sold 2.3 -618.5 -692.5") and percentages between the amounts
@@ -437,7 +426,7 @@ def test_the_group_not_the_parent_and_the_scale_of_amounts_not_shares():
     """European reports print the parent company's own statements after the group's: "Income statement - Elkem ASA"
     is the legal entity's, "… - Elkem Group" the group's. "The accompanying Notes to the Consolidated Financial
     Statements" is no "Note" column (Nike's EPS "3.70" is no note number). The scale is the one the page states
-    first, not one said of shares ("Amounts in DKK million … (number of shares in thousands)"). A document's
+    first, not one said of shares ("Dollars in millions … (number of shares in thousands)"). A document's
     thousands separator is the one most of its amounts use (an Italian bank: 41 "1,234" to 4 "5.045")."""
     import re
     assert re.search(S.NOT_PRIMARY, "Income statement - Elkem ASA Amounts in NOK million Note 2023 2022", re.I)
@@ -446,7 +435,7 @@ def test_the_group_not_the_parent_and_the_scale_of_amounts_not_shares():
     assert not re.search(S.NOT_PRIMARY, "Investments in associates and joint ventures 1,234 1,100", re.I)
     assert not S.note_column("The accompanying Notes to the Consolidated Financial Statements are an integral part. "
                              "(In millions, except per share data) 2015 2014 2013 Revenues $ 30,601")
-    assert S.page_scale("Group Financial Highlights Amounts in DKK million Shares (number of shares in thousands)") == 1e6
+    assert S.page_scale("Financial Highlights (Dollars in millions) Shares (number of shares in thousands)") == 1e6
     assert S.page_scale("(In millions, except per share data; shares in thousands)") == 1e6
     words = [{"t": t} for t in ["23,843"] * 41 + ["5.045"] * 4]
     assert generic.thousands_sep(words) == "," and generic.thousands_sep([{"t": "1.234.567"}] * 9 + [{"t": "5,04"}]) == "."

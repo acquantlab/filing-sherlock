@@ -1,4 +1,4 @@
-"""Layouts met in real filings (10-K, bank 10-Q, ESEF), rebuilt with made-up companies and numbers."""
+"""Layouts met in real filings (10-K, bank 10-Q, inline XBRL), rebuilt with made-up companies and numbers."""
 import sys
 from pathlib import Path
 
@@ -106,7 +106,7 @@ def test_cash_check_with_held_for_sale_line_and_unread_fx():
     assert not gap[0]["ok"] and "effetto cambi o perimetro" in gap[0]["detail"]
 
 
-def test_esef_page_containers_and_reflowed_text():
+def test_page_containers_and_reflowed_text():
     pf = "".join(f'<div class="pf" id="p{i}"><p>Page {i} text</p></div>' for i in range(1, 6))
     d = ixbrl.parse(f'<html><body><div class="wrapper">{pf}</div></body></html>'.encode())
     assert len(d.pages) == 5
@@ -127,9 +127,9 @@ def test_busy_server_is_retried_and_huge_documents_refused(tmp_path, monkeypatch
     monkeypatch.setattr(sources, "CACHE", tmp_path)
     monkeypatch.setattr(sources, "_client", httpx.Client(transport=httpx.MockTransport(handler)))
     monkeypatch.setattr(sources.time, "sleep", lambda s: None)
-    assert sources.fetch("https://filings.xbrl.org/x.xhtml", ttl=None) == b"x" * 2000 and len(hits) == 3
+    assert sources.fetch("https://www.sec.gov/x.htm", ttl=None) == b"x" * 2000 and len(hits) == 3
     with pytest.raises(sources.SourceError):
-        sources.fetch("https://filings.xbrl.org/y.xhtml", ttl=None, max_bytes=1000)
+        sources.fetch("https://www.sec.gov/y.htm", ttl=None, max_bytes=1000)
     assert sources.MAX_DOC >= 400_000_000
 
 

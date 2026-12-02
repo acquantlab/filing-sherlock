@@ -1,4 +1,4 @@
-"""The AI (optional): it puts the figures Report Sniffer read in context, with the user's notes and the latest news.
+"""The AI (optional): it puts the figures Filing Sniffer read in context, with the user's notes and the latest news.
 
 The figures, checks and findings are always read and computed by rules (no AI). An AI, when connected, gets them
 with the text of the pages and the user's notes, and writes a short analysis in context; Claude (API key or
@@ -26,7 +26,7 @@ from typing import Optional
 
 import httpx
 
-CONFIG_DIR = Path.home() / ".report-sniffer"
+CONFIG_DIR = Path.home() / ".filing-sniffer"
 AI_FILE = CONFIG_DIR / "ai.json"                # {"provider": id, "keys": {id: key}, "models": {id: model}}
 LEGACY_KEY_FILE = CONFIG_DIR / "anthropic_key"
 MODEL = "claude-opus-5-5"
@@ -346,7 +346,7 @@ def test() -> str:
 def _call_openai_compatible(pid: str, key: str, model: str, system: str, prompt: str, schema: dict, max_tokens: int = 16000) -> Optional[dict]:
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     if pid == "openrouter":
-        headers.update({"HTTP-Referer": "https://github.com/acquantlab/report-sniffer", "X-Title": "Report Sniffer"})
+        headers.update({"HTTP-Referer": "https://github.com/acquantlab/filing-sniffer", "X-Title": "Filing Sniffer"})
     system = (system + " Answer only with a valid JSON object conforming to this JSON Schema, with no other text: "
               + json.dumps(schema, ensure_ascii=False))
     body = {"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report Sniffer launcher for macOS, Windows and Linux.
+"""Filing Sniffer launcher for macOS, Windows and Linux.
 
     python3 launch.py            (Windows: py launch.py)
 
@@ -38,7 +38,12 @@ WIN = os.name == "nt"
 MAC = sys.platform == "darwin"
 VENV = ROOT / ".venv"
 VPY = VENV / ("Scripts/python.exe" if WIN else "bin/python")
-CONFIG = Path.home() / ".report-sniffer" / "config.json"
+CONFIG = Path.home() / ".filing-sniffer" / "config.json"
+if (Path.home() / ".report-sniffer").is_dir() and not CONFIG.parent.exists():   # the folder before the rename (3.0.0)
+    try:
+        (Path.home() / ".report-sniffer").rename(CONFIG.parent)
+    except OSError:
+        pass
 PY_DOWNLOAD = "https://www.python.org/downloads/"
 
 # Chromium-based browsers, in order of preference
@@ -223,8 +228,8 @@ def open_browser():
     if not ok:
         say(ui("Nessun browser Chromium trovato (Chrome, Brave, Edge, Arc): apro il browser predefinito.",
                "No Chromium-based browser found (Chrome, Brave, Edge, Arc): opening the default browser."))
-        say(ui("Report Sniffer richiede un browser basato su Chromium; Safari e Firefox non sono supportati.",
-               "Report Sniffer needs a Chromium-based browser; Safari and Firefox are not supported."))
+        say(ui("Filing Sniffer richiede un browser basato su Chromium; Safari e Firefox non sono supportati.",
+               "Filing Sniffer needs a Chromium-based browser; Safari and Firefox are not supported."))
         webbrowser.open(URL)
 
 
@@ -252,10 +257,10 @@ def main():
         return 1
     ask_sec_identity()
     if server_up():
-        say(ui("Report Sniffer è già in esecuzione: apro un'altra finestra.", "Report Sniffer is already running: opening one more window."))
+        say(ui("Filing Sniffer è già in esecuzione: apro un'altra finestra.", "Filing Sniffer is already running: opening one more window."))
     else:
-        say(ui("Avvio Report Sniffer: la sua finestra si apre tra poco (chiuderla, Ctrl+C o chiudere questo terminale lo ferma).",
-               "Starting Report Sniffer: its window opens in a moment (closing it, Ctrl+C or closing this terminal stops it)."))
+        say(ui("Avvio Filing Sniffer: la sua finestra si apre tra poco (chiuderla, Ctrl+C o chiudere questo terminale lo ferma).",
+               "Starting Filing Sniffer: its window opens in a moment (closing it, Ctrl+C or closing this terminal stops it)."))
         say(ui("L'AI è facoltativa: collegala nelle Impostazioni per aggiungere contesto e notizie a un'analisi.",
                "The AI is optional: connect one in Settings to add context and news to an analysis."))
     no_window = "--no-browser" in sys.argv or "--no-window" in sys.argv

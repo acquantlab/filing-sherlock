@@ -1,56 +1,59 @@
 // Colour themes: the interface (CSS variables), the sniffer, the marks on the page and the exported reports
-// (analyst/themes.py holds the same accents). The choice is remembered in this browser.
+// (analyst/themes.py holds the same ids). The choice is remembered in this browser.
+//
+// Note and Vault take their colours from the US banknote the sniffer is rolled from: the grey-green paper, the
+// green ink of its back, the brighter green of the Treasury seal. Terminal is the amber screen of the earlier versions.
 
 import { COLORS } from "./sniffer.js";
 
-// a dark terminal screen; each theme changes the phosphor colour and the selection colour
-const dark = (o) => ({
-  "--bg": "#000000", "--panel": "#07090c", "--bar": "#12161b", "--line": "#2a3038", "--faint": "#181c22",
-  "--text": "#ece9df", "--text2": "#c4c1b6", "--muted": "#878c96", "--wait": "#4a4f58",
-  "--accent": "#ff9f1a", "--accent-ink": "#000000", "--accent-soft": "#2b1c05", "--input": "#ffd34d",
-  "--sel": "#0a2f6b", "--sel-ink": "#ffffff", "--link": "#5aa2ff",
-  "--up": "#2fd27a", "--down": "#ff5147", "--ok": "#2fd27a", "--veil": "rgba(0, 0, 0, .88)",
-  "--warn-bg": "#2a0b09", "--warn-ink": "#ffc9c4", ...o,
-});
+const base = {
+  "--paper": "#e7ebe2", "--panel": "#f6f7f2", "--bar": "#dde3d8", "--stage": "#cdd6ca", "--line": "#bfc9bc", "--faint": "#dfe5da",
+  "--text": "#14221a", "--text2": "#34453b", "--muted": "#5f6f65", "--wait": "#a3b0a6",
+  "--accent": "#2c5b45", "--accent-ink": "#f6f7f2", "--accent-soft": "#d6e3d6", "--seal": "#1f7a4f", "--input": "#14221a",
+  "--sel": "#cfe3d3", "--sel-ink": "#0e2a1c", "--link": "#1f5d8c", "--engrave": "#2c5b45",
+  "--up": "#1c7a4a", "--down": "#b3261e", "--ok": "#1c7a4a", "--veil": "rgba(231, 235, 226, .92)",
+  "--warn-bg": "#f7e4e1", "--warn-ink": "#5e1712",
+  "--serif": '"Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif',
+  "--sans": '"Public Sans", "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif',
+  "--radius": "6px",
+};
 
 export const THEMES = {
+  note: {
+    name: { en: "Note (light)", it: "Banconota (chiaro)", es: "Billete (claro)", fr: "Billet (clair)", de: "Schein (hell)", pt: "Cédula (claro)", ru: "Банкнота (светлая)", zh: "钞票（浅色）", ja: "紙幣（明るい）" }, swatch: "#e7ebe2",
+    css: base,
+    sniffer: { back: "#e3ebdd", frame: "#2c5b45", mark: "#2c5b45" },
+    ping: "#1f8a57", sight: "#a45a1c", marker: "#f0d66a",
+  },
+  vault: {
+    name: { en: "Vault (dark)", it: "Caveau (scuro)", es: "Bóveda (oscuro)", fr: "Coffre (sombre)", de: "Tresor (dunkel)", pt: "Cofre (escuro)", ru: "Хранилище (тёмная)", zh: "金库（深色）", ja: "金庫（暗い）" }, swatch: "#1b2a21", dark: true,
+    css: { ...base,
+      "--paper": "#101813", "--panel": "#151f19", "--bar": "#1a261f", "--stage": "#0b110d", "--line": "#2d3d33", "--faint": "#1f2b24",
+      "--text": "#e3eadf", "--text2": "#bccabf", "--muted": "#8a9b90", "--wait": "#4c5c52",
+      "--accent": "#86c9a0", "--accent-ink": "#0e1a13", "--accent-soft": "#1d3427", "--seal": "#86c9a0", "--input": "#e3eadf",
+      "--sel": "#244a35", "--sel-ink": "#f2f7ef", "--link": "#8fc3ea", "--engrave": "#86c9a0",
+      "--up": "#6fd39a", "--down": "#ff8a7a", "--ok": "#6fd39a", "--veil": "rgba(16, 24, 19, .92)",
+      "--warn-bg": "#3a1612", "--warn-ink": "#ffd3cc" },
+    sniffer: { back: "#1d3427", frame: "#86c9a0", mark: "#e3eadf" },
+    ping: "#2fae6a", sight: "#d9873a", marker: "#f0d66a",
+  },
   terminal: {
     name: { en: "Terminal (amber)", it: "Terminale (ambra)", es: "Terminal (ámbar)", fr: "Terminal (ambre)", de: "Terminal (Bernstein)", pt: "Terminal (âmbar)", ru: "Терминал (янтарь)", zh: "终端（琥珀色）", ja: "ターミナル（琥珀）" }, swatch: "#ff9f1a", dark: true,
-    css: dark({}),
+    css: { ...base,
+      "--paper": "#000000", "--panel": "#07090c", "--bar": "#12161b", "--stage": "#000000", "--line": "#2a3038", "--faint": "#181c22",
+      "--text": "#ece9df", "--text2": "#c4c1b6", "--muted": "#878c96", "--wait": "#4a4f58",
+      "--accent": "#ff9f1a", "--accent-ink": "#000000", "--accent-soft": "#2b1c05", "--seal": "#ff9f1a", "--input": "#ffd34d",
+      "--sel": "#0a2f6b", "--sel-ink": "#ffffff", "--link": "#5aa2ff", "--engrave": "#ff9f1a",
+      "--up": "#2fd27a", "--down": "#ff5147", "--ok": "#2fd27a", "--veil": "rgba(0, 0, 0, .88)",
+      "--warn-bg": "#2a0b09", "--warn-ink": "#ffc9c4",
+      "--serif": '"IBM Plex Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace',
+      "--sans": '"IBM Plex Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace', "--radius": "0px" },
     sniffer: { back: "#000000", frame: "#ff9f1a", mark: "#f4f1e8" },
     ping: "#e07b00", sight: "#1f6fe0", marker: "#ffd34d",
   },
-  phosphor: {
-    name: { en: "Phosphor (green)", it: "Fosforo (verde)", es: "Fósforo (verde)", fr: "Phosphore (vert)", de: "Phosphor (grün)", pt: "Fósforo (verde)", ru: "Люминофор (зелёный)", zh: "荧光（绿色）", ja: "蛍光（緑）" }, swatch: "#35e07f", dark: true,
-    css: dark({ "--accent": "#35e07f", "--accent-soft": "#062414", "--input": "#b6ffd0", "--sel": "#0b4a2a", "--link": "#7fe7ff",
-                "--text": "#dff5e6", "--text2": "#b3d2bf", "--up": "#35e07f", "--ok": "#35e07f" }),
-    sniffer: { back: "#000000", frame: "#35e07f", mark: "#eafff1" },
-    ping: "#0f9d52", sight: "#0e8fa8", marker: "#b6ffd0",
-  },
-  desk: {
-    name: { en: "Desk (blue)", it: "Desk (blu)", es: "Desk (azul)", fr: "Desk (bleu)", de: "Desk (blau)", pt: "Desk (azul)", ru: "Desk (синий)", zh: "工作台（蓝色）", ja: "デスク（青）" }, swatch: "#4aa3ff", dark: true,
-    css: dark({ "--bg": "#050b14", "--panel": "#08111d", "--bar": "#0f1c2e", "--line": "#22344d", "--faint": "#12203a",
-                "--accent": "#4aa3ff", "--accent-soft": "#0a2140", "--input": "#ffffff", "--sel": "#16407a", "--link": "#8cc4ff",
-                "--text": "#e8eef7", "--text2": "#bccadd", "--muted": "#8192a8", "--veil": "rgba(5, 11, 20, .9)" }),
-    sniffer: { back: "#050b14", frame: "#4aa3ff", mark: "#ffffff" },
-    ping: "#1c6fd1", sight: "#d9730d", marker: "#ffd34d",
-  },
-  paper: {
-    name: { en: "Paper (light)", it: "Carta (chiaro)", es: "Papel (claro)", fr: "Papier (clair)", de: "Papier (hell)", pt: "Papel (claro)", ru: "Бумага (светлая)", zh: "纸张（浅色）", ja: "ペーパー（明るい）" }, swatch: "#f3f1ea",
-    css: {
-      "--bg": "#f3f1ea", "--panel": "#fbfaf6", "--bar": "#e6e3d9", "--line": "#c9c5b8", "--faint": "#e9e6dc",
-      "--text": "#14181f", "--text2": "#333a45", "--muted": "#666c76", "--wait": "#b3b0a6",
-      "--accent": "#b85c00", "--accent-ink": "#ffffff", "--accent-soft": "#f6e3cc", "--input": "#14181f",
-      "--sel": "#12305c", "--sel-ink": "#ffffff", "--link": "#12509e",
-      "--up": "#0a7a45", "--down": "#b3261e", "--ok": "#0a7a45", "--veil": "rgba(243, 241, 234, .9)",
-      "--warn-bg": "#fbe9e7", "--warn-ink": "#6b1a14",
-    },
-    sniffer: { back: "#14181f", frame: "#ffb454", mark: "#ffffff" },
-    ping: "#b85c00", sight: "#12509e", marker: "#ffd34d",
-  },
 };
 
-const DEFAULT = "terminal";
+const DEFAULT = "note";
 let current = DEFAULT;
 
 export function themeId() { return current; }

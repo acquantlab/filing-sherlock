@@ -29,7 +29,7 @@ from typing import Callable, Optional
 
 import httpx
 
-REPO = "acquantlab/report-sniffer"
+REPO = "acquantlab/filing-sniffer"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 DOWNLOADS = f"https://github.com/{REPO}/releases/download/"
 RELEASES = f"https://github.com/{REPO}/releases/latest"
@@ -55,16 +55,16 @@ def asset_name() -> Optional[str]:
     """The release file for this system (the builds: Windows x64, macOS Apple silicon, Linux x64)."""
     machine = platform.machine().lower()
     if sys.platform == "win32" and machine in ("amd64", "x86_64"):
-        return "ReportSniffer-windows-x64.zip"
+        return "FilingSniffer-windows-x64.zip"
     if sys.platform == "darwin" and machine == "arm64":
-        return "ReportSniffer-macos-arm64.zip"
+        return "FilingSniffer-macos-arm64.zip"
     if sys.platform.startswith("linux") and machine in ("x86_64", "amd64"):
-        return "ReportSniffer-linux-x64.tar.gz"
+        return "FilingSniffer-linux-x64.tar.gz"
     return None
 
 
 def install_dir() -> Optional[Path]:
-    """The installed app: the ReportSniffer folder (Windows, Linux) or Report Sniffer.app (macOS); None from the source."""
+    """The installed app: the FilingSniffer folder (Windows, Linux) or Filing Sniffer.app (macOS); None from the source."""
     if not getattr(sys, "frozen", False):
         return None
     exe = Path(sys.executable).resolve()
@@ -93,7 +93,7 @@ def check(force: bool = False) -> dict:
     cur = current()
     try:
         r = httpx.get(API, timeout=10, follow_redirects=True,
-                      headers={"Accept": "application/vnd.github+json", "User-Agent": f"ReportSniffer/{cur or 'dev'}"})
+                      headers={"Accept": "application/vnd.github+json", "User-Agent": f"FilingSniffer/{cur or 'dev'}"})
         r.raise_for_status()
         rel = r.json()
     except (httpx.HTTPError, ValueError) as e:
@@ -134,7 +134,7 @@ def install(progress: Progress, steps: dict) -> None:
     if not info.get("can_install"):
         raise UpdateError(steps["manual"])
     asset, target = info["_asset"], install_dir()
-    work = target.parent / ".report-sniffer-update"
+    work = target.parent / ".filing-sniffer-update"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir()
     try:
@@ -155,7 +155,7 @@ def install(progress: Progress, steps: dict) -> None:
 
 def _download(url: str, dest: Path, size: int, progress: Progress, step: str) -> None:
     got = 0
-    with httpx.stream("GET", url, timeout=60, follow_redirects=True, headers={"User-Agent": f"ReportSniffer/{current()}"}) as r:
+    with httpx.stream("GET", url, timeout=60, follow_redirects=True, headers={"User-Agent": f"FilingSniffer/{current()}"}) as r:
         r.raise_for_status()
         with open(dest, "wb") as f:
             for chunk in r.iter_bytes(1 << 20):
@@ -175,7 +175,7 @@ def _sha256(p: Path) -> str:
 
 
 def _unpack(archive: Path, dest: Path) -> Path:
-    """The new app unpacked under dest: dest/ReportSniffer or dest/Report Sniffer.app."""
+    """The new app unpacked under dest: dest/FilingSniffer or dest/Filing Sniffer.app."""
     dest.mkdir()
     if archive.name.endswith(".tar.gz"):
         with tarfile.open(archive) as tf:
@@ -190,7 +190,7 @@ def _unpack(archive: Path, dest: Path) -> Path:
                 if not (root / m).resolve().is_relative_to(root):
                     raise UpdateError("unsafe archive")
             zf.extractall(dest)
-    found = [p for p in dest.iterdir() if p.name in ("ReportSniffer", "Report Sniffer.app")]
+    found = [p for p in dest.iterdir() if p.name in ("FilingSniffer", "Filing Sniffer.app")]
     if len(found) != 1:
         raise UpdateError("unexpected archive")
     return found[0]
@@ -198,8 +198,8 @@ def _unpack(archive: Path, dest: Path) -> Path:
 
 def executable(app: Path) -> Path:
     if app.suffix == ".app":
-        return app / "Contents" / "MacOS" / "ReportSniffer"
-    return app / ("ReportSniffer.exe" if sys.platform == "win32" else "ReportSniffer")
+        return app / "Contents" / "MacOS" / "FilingSniffer"
+    return app / ("FilingSniffer.exe" if sys.platform == "win32" else "FilingSniffer")
 
 
 def _selftest(new: Path, broken: str) -> None:
@@ -216,13 +216,13 @@ def helper_script(pid: int, target: Path, new: Path, work: Path) -> tuple[str, s
     """(file suffix, script) that waits for this app to quit, swaps the new version in and starts it."""
     backup = target.with_name(target.name + ".old")
     if sys.platform == "win32":
-        exe = target / "ReportSniffer.exe"
+        exe = target / "FilingSniffer.exe"
         return ".cmd", "\r\n".join([
             "@echo off",
             f'set "TARGET={target}"', f'set "NEW={new}"', f'set "BACKUP={backup}"', f'set "WORK={work}"',
             "set /a n=0",
             ":wait",
-            f'tasklist /FI "PID eq {pid}" /NH 2>nul | find /I "ReportSniffer" >nul',
+            f'tasklist /FI "PID eq {pid}" /NH 2>nul | find /I "FilingSniffer" >nul',
             "if errorlevel 1 goto swap",
             "ping -n 2 127.0.0.1 >nul",
             "goto wait",
@@ -250,7 +250,7 @@ def helper_script(pid: int, target: Path, new: Path, work: Path) -> tuple[str, s
     launch = f"open {q(str(target))}" if target.suffix == ".app" else f"({q(str(executable(target)))} >/dev/null 2>&1 &)"
     return ".sh", "\n".join([
         "#!/bin/sh",
-        "# Report Sniffer update: wait for the app to quit, swap the new version in, start it",
+        "# Filing Sniffer update: wait for the app to quit, swap the new version in, start it",
         f"i=0; while kill -0 {pid} 2>/dev/null && [ $i -lt 600 ]; do sleep 0.2; i=$((i+1)); done",
         f"rm -rf {q(str(backup))}",
         f"if mv {q(str(target))} {q(str(backup))}; then",
@@ -264,7 +264,7 @@ def helper_script(pid: int, target: Path, new: Path, work: Path) -> tuple[str, s
 
 def _start_helper(target: Path, new: Path, work: Path) -> None:
     suffix, text = helper_script(os.getpid(), target, new, work)
-    fd, path = tempfile.mkstemp(prefix="report-sniffer-update-", suffix=suffix)   # outside the folders it moves
+    fd, path = tempfile.mkstemp(prefix="filing-sniffer-update-", suffix=suffix)   # outside the folders it moves
     with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "close_fds": True}

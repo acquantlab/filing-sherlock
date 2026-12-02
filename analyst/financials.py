@@ -87,7 +87,7 @@ METRICS: dict[str, tuple[str, str, str, tuple[str, ...]]] = {
         "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect")),
 }
 
-ANNUAL_FORMS = {"10-K", "10-K/A", "20-F", "40-F", "ESEF"}
+ANNUAL_FORMS = {"10-K", "10-K/A", "20-F", "40-F"}
 
 
 def _d(s: Optional[str]) -> Optional[date]:

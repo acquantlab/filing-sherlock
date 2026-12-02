@@ -50,8 +50,7 @@ def _exercise(lang: str) -> None:
     import synth
     from analyst import market, pdfreport, pipeline, pptx_report, xlsx_export, financials as F, sources
     from analyst.i18n import using
-    docs = [("upload", make_s1.s1().encode(), "s1.htm"), ("upload", make_fixtures.sec().encode(), "10k.htm"),
-            ("upload", make_fixtures.esef().encode(), "esef.xhtml")]
+    docs = [("upload", make_s1.s1().encode(), "s1.htm"), ("upload", make_fixtures.sec().encode(), "10k.htm")]
     (HERE / "fixtures").mkdir(exist_ok=True)
     import make_pdf  # noqa: F401  (writes fixtures/kid.pdf)
     import make_pdf_en  # noqa: F401  (writes fixtures/annual_en.pdf)

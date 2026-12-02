@@ -79,6 +79,6 @@ def test_report_theme_is_applied(no_ai, monkeypatch):
     import server
     a = pipeline.run({"kind": "upload", "data": S1, "name": "s1.htm", "lang": "en"}, lambda *_: None)
     client = TestClient(server.app, base_url="http://127.0.0.1:8765")
-    r = client.get(f"/api/doc/{a['id']}/report.pdf", params={"theme": "phosphor"})
+    r = client.get(f"/api/doc/{a['id']}/report.pdf", params={"theme": "terminal"})
     assert r.status_code == 200 and r.content[:5] == b"%PDF-"
     assert client.get(f"/api/doc/{a['id']}/report.pdf", params={"theme": "nope"}).status_code == 200

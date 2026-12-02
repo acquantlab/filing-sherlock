@@ -1,4 +1,4 @@
-"""Accuracy benchmark: how many of the figures Report Sniffer reads from untagged PDFs are right.
+"""Accuracy benchmark: how many of the figures Filing Sniffer reads from untagged PDFs are right.
 
 The documents are the 10-K PDFs of FinanceBench (github.com/patronus-ai/financebench: 269 annual reports of 32 US
 companies, 2015-2023), read by rules, with no AI. Each figure the app reads from the statements (revenue, net
@@ -65,9 +65,7 @@ EXTRA = {
     "operating_income": ["OperatingIncomeLoss"],
     "pretax_income": ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
                       "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
-                      "IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic", "IncomeLossBeforeIncomeTaxes",
-                      # a company's own IFRS extension for the line it prints (Greek ESEF: "before tax from continuing operations")
-                      "ProfitLossBeforeTaxContinuingOperations"],
+                      "IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic", "IncomeLossBeforeIncomeTaxes"],
     "net_income": ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "NetIncomeLossAttributableToParent",
                    "IncomeLossFromContinuingOperations"],
     "eps_diluted": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "IncomeLossFromContinuingOperationsPerDilutedShare"],
@@ -246,7 +244,7 @@ def read(doc: str):
             label = re.split(r"\s[(\$—–-]*\d", line, maxsplit=1)[0]
             # not a guarantor table's row (parent, guarantors, others, eliminations, total: five columns or more)
             rest = line[len(label):]
-            # printed with an amount, not a note number alone (an ESEF print that lost the figures of a column: ASML)
+            # printed with an amount, not a note number alone (a print that lost the figures of a column)
             amount = re.search(r"\d[,. ]\d{3}|\d[.,]\d|\d{3}", rest)
             if label != line and amount and len(re.findall(r"\(?\d[\d,]*\)?", rest)) <= 4:
                 k = statements.match(label)
@@ -341,7 +339,16 @@ def close(a: float, g: float, display: str, key: str, slack: float = 1.0) -> boo
 
 # a document line that differs from the tagged total, by the document's own layout (checked by hand)
 EXPLAINED = {("AMD_2022_10K", "cost_of_revenue", "cur"): "the statement prints amortisation of acquired intangibles (1,448) on its own line; "
-                                                          "the tagged CostOfGoodsAndServicesSold includes it"}
+                                                          "the tagged CostOfGoodsAndServicesSold includes it",
+             # bench/edgar.py: the line read is the one the statement prints; the company files it under no standard concept
+             **{("EDGAR_XOM_2025_10K", "revenue", w): "'Sales and other operating revenue' (323,905), the line without other income "
+                                                      "(as ConocoPhillips tags it); ExxonMobil tags Revenues on 'Total revenues and other income'"
+                for w in ("cur", "prev")},
+             **{("EDGAR_CVX_2025_10K", "cash", w): "the balance sheet's 'Cash and cash equivalents' (6,293); Chevron files only the "
+                                                   "total with restricted cash (7,285) under a standard concept" for w in ("cur", "prev")},
+             **{("EDGAR_COP_2025_10K", "opex_total", w): "the statement's 'Total costs and expenses' (48,892); ConocoPhillips tags "
+                                                         "OperatingCostsAndExpenses on one line of it, 'Production and operating expenses' (10,331)"
+                for w in ("cur", "prev")}}
 
 
 def judge(key, o, cands, alt=None) -> str:

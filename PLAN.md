@@ -1,4 +1,4 @@
-# Report Sniffer — design notes
+# Filing Sniffer — design notes
 
 A terminal-style reader for financial documents: an animated sniffer (a small rolled banknote) goes over a
 financial document page by page, the figures it reads are selected as in a terminal and flow into a live
@@ -30,7 +30,7 @@ financial instrument** and run locally (macOS, Windows, Linux) as a desktop app 
 - [x] `analyst/pipeline.py` — one analysis format for the web app, sanitised `view.html`
 - [x] `server.py`, `web/` — sniffer animation, pacing, live report, finale, report download; search results offer
       *Analyse* or *Download original* (`/api/original`: SEC filing, ESEF report, price history CSV)
-- [x] `launch.py` + `Start Report Sniffer.command` / `.bat` — venv, dependencies, then the app in its own window (`app.py`, `desktop.py`)
+- [x] `launch.py` + `Start Filing Sniffer.command` / `.bat` — venv, dependencies, then the app in its own window (`app.py`, `desktop.py`)
 - [x] `app.py` + `packaging/` + `.github/workflows/build.yml` — downloadable app for Windows, macOS and Linux
 - [x] Offline tests (`tests/`): synthetic documents, simulated APIs, launcher browser choice
 - [x] Real documents, read without the AI (the deterministic layer the AI builds on), figures compared with the
@@ -63,7 +63,7 @@ financial instrument** and run locally (macOS, Windows, Linux) as a desktop app 
 | Crypto, indices, FX, commodities, ETFs, funds | Generated market sheet | Yahoo `/v8/finance/chart/{symbol}`, search `/v1/finance/search` |
 | Anything else | Uploaded or linked PDF / HTML | upload / URL |
 
-- SEC requires a User-Agent with a contact: `SNIFFER_SEC_UA` or `~/.report-sniffer/config.json`; the launcher asks
+- SEC requires a User-Agent with a contact: `SNIFFER_SEC_UA` or `~/.filing-sniffer/config.json`; the launcher asks
   once, the default is generic.
 - Page structure: SEC = `<body>` children split by `<hr style="page-break-after:always">`; ESEF = `div.pageView`
   (HTML pages rendered from PDF, tens of MB, CSS with base64 images → CSS filtered to the classes on shown pages).
@@ -105,5 +105,5 @@ The first start shows a setup that cannot be skipped: a subscription (Claude Cod
 signed in by the user) or an API key, then a test call. Anthropic through the `anthropic` SDK 2.x (`claude-opus-5-5`, `output_config` json_schema, `fallbacks="default"`,
 refusals handled); OpenAI, Google Gemini, Mistral, xAI, DeepSeek and OpenRouter through their OpenAI-compatible
 `/chat/completions` endpoints with JSON mode (retried without it when a model rejects it). Provider, key and model
-are set in Settings (`~/.report-sniffer/ai.json`) or via environment variables. Numbers in generated observations
+are set in Settings (`~/.filing-sniffer/ai.json`) or via environment variables. Numbers in generated observations
 must match the figures they cite, otherwise the observation is dropped; provider errors become report warnings.

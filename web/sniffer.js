@@ -5,7 +5,8 @@
 
 export const COLORS = { back: "#000000", frame: "#ff9f1a", mark: "#f4f1e8", ping: "#e07b00", sight: "#1f6fe0" };
 
-const FONT = '"IBM Plex Mono", "JetBrains Mono", "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+const SERIF = '"Source Serif 4", Georgia, "Times New Roman", serif';
+const SANS = '"Public Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
 const LEN = 42, HGT = 12, END = 2.8;     // length, height and depth of the end ellipses, in units of S
 
 // the roll with its nose at the origin, pointing right; glow 0..1 lights the nose while it reads
@@ -30,7 +31,7 @@ export function drawRoll(ctx, S, glow = 0) {
   ctx.beginPath(); ctx.moveTo(-L + 1.5 * S, -h + 2.6 * S); ctx.lineTo(-e * 2.2, -h + 2.6 * S); ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.fillStyle = COLORS.mark; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = `700 ${6.5 * S}px ${FONT}`;
+  ctx.font = `700 ${7 * S}px ${SERIF}`;
   ctx.fillText("$", -L * 0.55, 1.4 * S);
 }
 
@@ -86,36 +87,62 @@ export class Sniffer {
 }
 
 // ------------------------------------------------------------------ home page: the roll inhaling a tape of figures
+// over a band of guilloché, the engraved interlaced curves of a banknote
 
-const TAPE = ["REVENUE 31,615.6", "NET INCOME 4,491.9", "EPS 9.95", "FCF 1,618.5", "MARGIN 17.8%", "TOTAL ASSETS 48,594.8",
-  "CASH 5,147.2", "DEBT 14,353.1", "CAPEX 407.7", "EQUITY 20,777.4", "YOY +6.5%", "SHARES 451.3"];
+const TAPE = ["Revenue 31,615.6", "Net income 4,491.9", "EPS 9.95", "Free cash flow 1,618.5", "Margin 17.8%", "Total assets 48,594.8",
+  "Cash 5,147.2", "Debt 14,353.1", "Capex 407.7", "Equity 20,777.4", "Year on year +6.5%", "Shares 451.3"];
+const COLUMN = 980;           // the width of the home page's column (app.css .home-inner): the roll sits at its left edge
+
+function guilloche(ctx, W, H, color, t) {
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = 0.7;
+  for (let i = 0; i < 10; i++) {
+    const ph = i * 0.63 + t * 0.12, amp = H * (0.14 + 0.028 * i);
+    ctx.globalAlpha = 0.2 + 0.05 * (i % 3);
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 3) {
+      const y = H / 2 + amp * Math.sin(x / 46 + ph) * Math.cos(x / 173 - ph * 0.6);
+      x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
 export function hero(cv, reduced = false) {
-  const ctx = cv.getContext("2d"), S = 1.7, H = 40, nose = LEN * S + 10;
-  let tape = "", next = 0, off = 0, glow = 0, last = performance.now();
+  const ctx = cv.getContext("2d"), S = 1.9, H = 72;
+  let tape = [], next = 0, off = 0, glow = 0, last = performance.now(), t = 0;
+  document.fonts?.ready.then(() => { tape = []; off = 0; });      // measured again with the typeface loaded
   const draw = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     const W = cv.clientWidth, dpr = devicePixelRatio || 1;
     if (W && !cv.hidden && cv.offsetParent) {
       if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-      const css = getComputedStyle(document.documentElement);
-      const digits = css.getPropertyValue("--text").trim() || "#ece9df", letters = css.getPropertyValue("--muted").trim() || "#878c96";
+      const css = getComputedStyle(document.documentElement), v = (k, d) => css.getPropertyValue(k).trim() || d;
+      const digits = v("--text", "#14221a"), letters = v("--muted", "#5f6f65");
+      const nose = Math.max(16, (W - COLUMN) / 2 + 20) + LEN * S + 4;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      ctx.font = `500 13px ${FONT}`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      const cw = ctx.measureText("0").width;
-      while (tape.length * cw < W + 200) tape += "   " + TAPE[next++ % TAPE.length];
-      off += 42 * dt;
+      guilloche(ctx, W, H, v("--engrave", "#2c5b45"), reduced ? 0 : t);
+      ctx.font = `600 15px ${SANS}`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      // the tape is a row of characters, each with its own width (the figures are tabular, the letters are not)
+      let width = tape.reduce((w, c) => w + c.w, 0);
+      while (width < W + 200) {
+        for (const ch of "    " + TAPE[next++ % TAPE.length]) { const w = ctx.measureText(ch).width; tape.push({ ch, w }); width += w; }
+      }
+      off += 44 * dt;
       let eaten = false;
-      while (off >= cw) { off -= cw; eaten = eaten || tape[0] !== " "; tape = tape.slice(1); }
+      while (tape.length && off >= tape[0].w) { off -= tape[0].w; eaten = eaten || tape[0].ch !== " "; tape.shift(); }
       glow += ((eaten ? 1 : 0) - glow) * Math.min(1, dt * (eaten ? 30 : 4));
-      for (let i = 0; i < tape.length; i++) {
-        const x = nose + 6 + i * cw - off;
+      let x = nose + 6 - off;
+      for (const { ch, w } of tape) {
         if (x > W) break;
-        if (tape[i] === " ") continue;
-        ctx.globalAlpha = Math.max(0, Math.min(1, (x - nose) / 42, (W - x) / 160));
-        ctx.fillStyle = /[\d.,%+]/.test(tape[i]) ? digits : letters;
-        ctx.fillText(tape[i], x, H / 2 + 1);
+        if (ch !== " ") {
+          ctx.globalAlpha = Math.max(0, Math.min(1, (x - nose) / 42, (W - x) / 160));
+          ctx.fillStyle = /[\d.,%+]/.test(ch) ? digits : letters;
+          ctx.fillText(ch, x, H / 2 + 1);
+        }
+        x += w;
       }
       ctx.globalAlpha = 1;
       ctx.save(); ctx.translate(nose, H / 2); drawRoll(ctx, S, glow); ctx.restore();
