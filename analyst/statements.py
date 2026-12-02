@@ -1207,6 +1207,13 @@ def extract(facts: list[dict], page_text: dict[int, str], before: Optional[dict]
             m = re.search(r"(?:^|[\d)–—-]\s+)([A-Za-z][^\d]{0,120}?\s" + re.escape(label.strip()) + r")\s+(?:\(?-?[\d.,]+\)?\s+){0,3}" + re.escape(f["display"].strip()), raw[f["page"]])
             if m:
                 name = m.group(1) if match(m.group(1)) else own(m.group(1)) or label
+        if name == label and not match(label) and f["page"] in raw:
+            # the company's result under its own name ("Wells Fargo net income"), the name its heading gives the company
+            m = re.fullmatch(r"(?!(consolidated|combined|adjusted|total|segment|group)\b)([A-Z][\w.'\-]*(?: (?:&|[A-Z][\w.'\-]*)){0,3}) "
+                             r"(net (income|earnings)( \(loss\))?)", label.strip(), re.I)
+            if m and re.search(r"(?<!\w)" + re.escape(m.group(2)) + r"(\s*&)?\s+(company|co\.?|inc\.?|corporation|corp\.?|plc|holdings|n\.?v\.?|s\.?a\.?|ag|se)(?!\w)",
+                               raw[f["page"]][:300], re.I):
+                name = f"{m.group(3)} attributable to {m.group(2)}"
         if label in split and re.fullmatch(r"\d{1,2}", f["display"].strip()):
             continue                                # the note number of a heading ("Shareholders' equity 22") beside a label
         if label in signed:
@@ -1237,7 +1244,9 @@ def extract(facts: list[dict], page_text: dict[int, str], before: Optional[dict]
         # not a second table of the page, under its own period header (an earnings release's quarter, then its year)
         t = raw.get(g[0], "")
         at = [m.start() for m in re.finditer(r"\W+".join(map(re.escape, re.findall(r"\w+", g[1]))) + r"(?!\s*%)", t, re.I)]   # not its "Gross profit %" row
-        if len(at) >= 2 and not re.search(r"\b(19|20)\d\d\b|\b(months|weeks|quarters?|years?|periods?) ended\b", t[at[0]:at[-1]], re.I):
+        # nor the same line again under an adjusted (non-GAAP) heading (J&J's earnings release)
+        if len(at) >= 2 and not re.search(r"\b(19|20)\d\d\b|\b(months|weeks|quarters?|years?|periods?) ended\b|\b(adjusted|non-gaap|pro forma|underlying)\b",
+                                           t[at[0]:at[-1]], re.I):
             del groups[g]
     note_col ={p: note_column(t) for p, t in page_text.items()}
     cols = {p: page_columns([f for f in facts if f["page"] == p], note_col[p]) for p in page_text}

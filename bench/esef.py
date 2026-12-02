@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import time
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date, timedelta
@@ -28,12 +29,23 @@ COUNTRIES = ["IT", "DE", "FR", "ES", "NL", "BE", "AT", "PT", "IE", "LU", "FI", "
 MAX_MB = 40                     # larger reports (image-heavy) take minutes to print
 
 
+def _req(method: str, url: str, timeout: int) -> httpx.Response:
+    """filings.xbrl.org answers 429 after a few requests in a row: wait as it says (Retry-After), or longer each time."""
+    for i in range(7):
+        r = httpx.request(method, url, timeout=timeout, follow_redirects=True)
+        if r.status_code != 429 and r.status_code < 500:
+            break
+        ra = r.headers.get("retry-after", "")
+        time.sleep(min(300, int(ra)) if ra.isdigit() else 10 * 2 ** i)
+    r.raise_for_status()
+    return r
+
+
 def _get(url: str, path: Path) -> bytes:
     if path.exists() and path.stat().st_size:
         return path.read_bytes()
     path.parent.mkdir(parents=True, exist_ok=True)
-    r = httpx.get(url, timeout=300, follow_redirects=True)
-    r.raise_for_status()
+    r = _req("GET", url, 300)
     path.write_bytes(r.content)
     return r.content
 
@@ -63,7 +75,7 @@ def to_pdf(f: dict) -> Path:
         return pdf
     src = DIR / (f["doc"] + Path(f["report"]).suffix)
     if not src.exists():
-        size = int(httpx.head(f["report"], timeout=60, follow_redirects=True).headers.get("content-length") or 0)
+        size = int(_req("HEAD", f["report"], 60).headers.get("content-length") or 0)
         if size > MAX_MB * 2 ** 20:
             raise RuntimeError(f"report of {size >> 20} MB")
     _get(f["report"], src)
