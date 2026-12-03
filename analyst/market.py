@@ -1,4 +1,4 @@
-"""Price history -> a generated "market sheet" document the sniffer can read.
+"""Price history -> a generated "market sheet" document the lens can read.
 
 For instruments without a financial statement (crypto, indices, currencies,
 commodities, ETFs, funds) the document is built from daily prices: a chart,

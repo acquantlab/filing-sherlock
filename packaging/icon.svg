@@ -1,27 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- Filing Sniffer: a statement (its title, three rows of label and figure) and the rolled banknote of the app
-       reading the figure it has highlighted in amber. Flat, in the app's colours (black, amber #f0d66a).
+  <!-- Filing Sherlock: a statement (its title, four rows of label and figure) under a magnifying glass, its total double-underlined; inside the
+       glass, the figure being read, highlighted and underlined. Prussian blue tile, brass rim, paper glass.
        Rendered to icon.png (1024 px, transparent outside the tile) and icon.ico (Windows) -->
-<defs><linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5e47"/><stop offset="1" stop-color="#1d3b2d"/></linearGradient></defs>
+<defs>
+  <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21557e"/><stop offset="1" stop-color="#163a58"/></linearGradient>
+  <clipPath id="glass"><circle cx="604" cy="480" r="168"/></clipPath>
+</defs>
 <rect x="100" y="100" width="824" height="824" rx="184" fill="url(#tile)"/>
-<rect x="101.5" y="101.5" width="821" height="821" rx="182.5" fill="none" stroke="#ffffff" stroke-opacity="0.11" stroke-width="3"/>
-<g transform="translate(-34 -46)">
-<line x1="262" y1="474" x2="392" y2="474" stroke="#7fa48f" stroke-width="36" stroke-linecap="round"/><g stroke-linecap="round" stroke-width="36">
-<line x1="262" y1="604" x2="452" y2="604" stroke="#3f6b55"/>
-<line x1="566" y1="604" x2="742" y2="604" stroke="#f0d66a"/>
-<line x1="262" y1="694" x2="414" y2="694" stroke="#3f6b55"/>
-<line x1="604" y1="694" x2="742" y2="694" stroke="#3f6b55"/>
-<line x1="262" y1="784" x2="478" y2="784" stroke="#3f6b55"/>
-<line x1="642" y1="784" x2="742" y2="784" stroke="#3f6b55"/>
-</g><g transform="translate(672 556) rotate(-47)">
-  <rect x="0" y="-50" width="236" height="100" fill="#e6eee0"/>
-  <rect x="0" y="0" width="236" height="50" fill="#c4d4c0"/>
-  <rect x="189" y="-50" width="11" height="100" fill="#000" opacity="0.13"/>
-  <line x1="0" y1="-19" x2="236" y2="-19" stroke="#ffffff" stroke-width="3.5" opacity="0.55"/>
-  <ellipse cx="236" cy="0" rx="13.0" ry="50" fill="#c4d4c0"/>
-  <ellipse cx="0" cy="0" rx="13.0" ry="50" fill="#f3f7ef"/>
-  <ellipse cx="0" cy="0" rx="8.1" ry="33.0" fill="#14251b"/>
-  <path d="M-3.9,-16.0 A4.7 18.0 0 1 0 4.2,5.0" fill="none" stroke="#e6eee0" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
+<rect x="101.5" y="101.5" width="821" height="821" rx="182.5" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
+<g stroke-linecap="round" stroke-width="34">
+  <line x1="236" y1="300" x2="400" y2="300" stroke="#8fb2cf"/>
+  <line x1="236" y1="420" x2="420" y2="420" stroke="#4f7a9e"/>
+  <line x1="236" y1="520" x2="388" y2="520" stroke="#4f7a9e"/>
+  <line x1="236" y1="620" x2="446" y2="620" stroke="#4f7a9e"/>
+  <line x1="236" y1="740" x2="372" y2="740" stroke="#4f7a9e"/>
+  <line x1="628" y1="740" x2="788" y2="740" stroke="#c7d8e7"/>
 </g>
+<line x1="596" y1="800" x2="788" y2="800" stroke="#c7d8e7" stroke-width="10" stroke-linecap="round"/>
+<line x1="596" y1="824" x2="788" y2="824" stroke="#c7d8e7" stroke-width="10" stroke-linecap="round"/>
+<!-- the handle, then the glass with the magnified figure, then the rim -->
+<line x1="730" y1="606" x2="862" y2="738" stroke="#0d1b28" stroke-width="78" stroke-linecap="round"/>
+<line x1="718" y1="594" x2="760" y2="636" stroke="#c99a3e" stroke-width="88"/>
+<circle cx="604" cy="480" r="168" fill="#f7f8f4"/>
+<g clip-path="url(#glass)">
+  <rect x="500" y="430" width="300" height="92" rx="6" fill="#f2c94c"/>
+  <line x1="530" y1="476" x2="800" y2="476" stroke="#13212f" stroke-width="40" stroke-linecap="round"/>
+  <line x1="500" y1="552" x2="800" y2="552" stroke="#1c4a6e" stroke-width="14"/>
 </g>
+<circle cx="604" cy="480" r="168" fill="none" stroke="#d4a648" stroke-width="44"/>
+<circle cx="604" cy="480" r="147" fill="none" stroke="#0d1b28" stroke-opacity="0.18" stroke-width="4"/>
 </svg>

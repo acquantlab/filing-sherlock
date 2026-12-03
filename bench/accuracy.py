@@ -1,4 +1,4 @@
-"""Accuracy benchmark: how many of the figures Filing Sniffer reads from untagged PDFs are right.
+"""Accuracy benchmark: how many of the figures Filing Sherlock reads from untagged PDFs are right.
 
 The documents are the 10-K PDFs of FinanceBench (github.com/patronus-ai/financebench: 269 annual reports of 32 US
 companies, 2015-2023), read by rules, with no AI. Each figure the app reads from the statements (revenue, net
@@ -17,7 +17,7 @@ usage:  .venv/bin/python bench/accuracy.py [latest | YEAR ... | DOC_NAME ... | q
         quarterly: the 10-Q reports and earnings releases (55), against the values filed for the same quarter (or
         year to date) in the 10-Q or 10-K of that period; the period is the one the app reads (3M, 6M, 9M, FY).
 Needs the network (raw.githubusercontent.com, data.sec.gov); files are cached in bench/.cache. SEC asks for a
-User-Agent naming you: set SNIFFER_SEC_UA="Your Name you@example.com" (as for the app).
+User-Agent naming you: set SHERLOCK_SEC_UA="Your Name you@example.com" (as for the app).
 """
 import json
 import math

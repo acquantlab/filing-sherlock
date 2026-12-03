@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import unquote
 
-HOME = Path.home() / ".filing-sniffer"
+HOME = Path.home() / ".filing-sherlock"
 ICON = Path(__file__).resolve().parent / "packaging" / "icon.png"
 _LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))        # 127.0.0.1 never goes through a proxy
 
@@ -103,7 +103,7 @@ def _linux_ok() -> bool:
         return False
 
 
-def open_window(url: str, title: str = "Filing Sniffer") -> bool:
+def open_window(url: str, title: str = "Filing Sherlock") -> bool:
     """Shows the page in the app's own window until it is closed. False if no window can be shown here."""
     try:
         import webview

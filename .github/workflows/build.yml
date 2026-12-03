@@ -44,7 +44,7 @@ jobs:
           if [ "$REPLACE" = "true" ] && gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --cleanup-tag --yes
           fi
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Filing Sniffer $TAG" --generate-notes
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Filing Sherlock $TAG" --generate-notes
 
   build:
     needs: release
@@ -53,9 +53,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, name: windows-x64, bin: "dist/FilingSniffer/FilingSniffer.exe" }
-          - { os: macos-latest, name: macos-arm64, bin: "dist/Filing Sniffer.app/Contents/MacOS/FilingSniffer" }
-          - { os: ubuntu-24.04, name: linux-x64, bin: "dist/FilingSniffer/FilingSniffer" }
+          - { os: windows-latest, name: windows-x64, bin: "dist/FilingSherlock/FilingSherlock.exe" }
+          - { os: macos-latest, name: macos-arm64, bin: "dist/Filing Sherlock.app/Contents/MacOS/FilingSherlock" }
+          - { os: ubuntu-24.04, name: linux-x64, bin: "dist/FilingSherlock/FilingSherlock" }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -68,36 +68,36 @@ jobs:
       - name: Install
         run: python -m pip install -r requirements.txt pyinstaller
       - name: Build
-        run: pyinstaller --noconfirm packaging/filing_sniffer.spec
+        run: pyinstaller --noconfirm packaging/filing_sherlock.spec
       - name: Check that the app starts
         env:
-          SNIFFER_PORT: "8791"
+          SHERLOCK_PORT: "8791"
         run: |
           "${{ matrix.bin }}" --selftest
           "${{ matrix.bin }}" --no-window &
           for i in $(seq 1 60); do curl -fs http://127.0.0.1:8791/api/status >/dev/null && break; sleep 1; done
-          curl -fs http://127.0.0.1:8791/ | grep -q "Filing Sniffer"
-          curl -fs http://127.0.0.1:8791/static/sniffer.js >/dev/null
+          curl -fs http://127.0.0.1:8791/ | grep -q "Filing Sherlock"
+          curl -fs http://127.0.0.1:8791/static/lens.js >/dev/null
           curl -fs -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1:8791/api/quit
       - name: Show the app log
         if: always()
-        run: cat ~/.filing-sniffer/app.log || true
+        run: cat ~/.filing-sherlock/app.log || true
       - name: Archive
         run: |
           cd dist
           case "${{ matrix.name }}" in
-            windows-*) 7z a -bso0 "../FilingSniffer-${{ matrix.name }}.zip" FilingSniffer ;;
-            macos-*) ditto -c -k --keepParent "Filing Sniffer.app" "../FilingSniffer-${{ matrix.name }}.zip" ;;
-            linux-*) tar -czf "../FilingSniffer-${{ matrix.name }}.tar.gz" FilingSniffer ;;
+            windows-*) 7z a -bso0 "../FilingSherlock-${{ matrix.name }}.zip" FilingSherlock ;;
+            macos-*) ditto -c -k --keepParent "Filing Sherlock.app" "../FilingSherlock-${{ matrix.name }}.zip" ;;
+            linux-*) tar -czf "../FilingSherlock-${{ matrix.name }}.tar.gz" FilingSherlock ;;
           esac
       - uses: actions/upload-artifact@v4
         with:
-          name: FilingSniffer-${{ matrix.name }}
-          path: FilingSniffer-${{ matrix.name }}.*
+          name: FilingSherlock-${{ matrix.name }}
+          path: FilingSherlock-${{ matrix.name }}.*
           if-no-files-found: error
       - name: Publish on the release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.version || github.ref_name }}
-        run: gh release upload "$TAG" FilingSniffer-${{ matrix.name }}.* --clobber
+        run: gh release upload "$TAG" FilingSherlock-${{ matrix.name }}.* --clobber

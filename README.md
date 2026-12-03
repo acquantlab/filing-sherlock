@@ -1,21 +1,21 @@
-<img src="packaging/icon.png" width="96" align="right" alt="Filing Sniffer icon">
+<img src="packaging/icon.png" width="96" align="right" alt="Filing Sherlock icon">
 
-# Filing Sniffer
+# Filing Sherlock
 
 *by AC Quant Lab*
 
-Filing Sniffer reads the filings of US-listed companies (10-K, 10-Q, 8-K, 20-F, S-1, PDFs) and market data, and
+Filing Sherlock reads the filings of US-listed companies (10-K, 10-Q, 8-K, 20-F, S-1, PDFs) and market data, and
 builds a live, cited report. A desktop app with its own window for macOS, Windows and Linux; everything runs on your
 computer. Free and open source under the [Apache License 2.0](LICENSE).
 
-> **US markets only.** Filing Sniffer is built for SEC filings and documents of US-listed companies, in English.
+> **US markets only.** Filing Sherlock is built for SEC filings and documents of US-listed companies, in English.
 > European filings (ESEF) are not searched, and statement lines are recognised in English, as US filers print them.
 > Market data (crypto, indices, currencies, commodities, ETFs) works for any listed instrument.
 
-![The sniffer reading the income statement of Netflix's 2022 10-K: every figure read stays highlighted on the original page while the report fills in](docs/screenshots/sniffer.gif)
+![The lens reading the income statement of Netflix's 2022 10-K: every figure read stays highlighted on the original page while the report fills in](docs/screenshots/reading.gif)
 
-The sniffer, a small rolled banknote, goes over the original pages of the document and highlights the figures one by
-one while the report fills in. **Every figure, check and finding is read and computed by rules** — no AI is needed.
+A magnifying glass goes over the original pages of the document and highlights the figures one by one while the report
+fills in. **Every figure, check and finding is read and computed by rules** — no AI is needed.
 **The AI is optional**: on request it puts an analysis in context, with your own notes and, with Claude or ChatGPT,
 the latest news found on the web. Every number it writes about the document is checked against the pages.
 
@@ -28,9 +28,9 @@ Netflix's 2022 10-K (FinanceBench PDF), read by rules, with no AI connected.
 
 | | |
 |---|---|
-| ![The sniffer on page 42, the cash flow statement: the figures read stay highlighted and underlined; on the right the statement lines being filled in and the other figures read, with their page](docs/screenshots/reading.png) | ![The final card: revenue, net income, diluted EPS and free cash flow with the year-on-year change and the page of each figure; three findings and the checks](docs/screenshots/card.png) |
+| ![The lens on page 42, the cash flow statement: the figures read stay highlighted and underlined; on the right the statement lines being filled in and the other figures read, with their page](docs/screenshots/reading.png) | ![The final card: revenue, net income, diluted EPS and free cash flow with the year-on-year change and the page of each figure; three findings and the checks](docs/screenshots/card.png) |
 | **Reading** — every figure is highlighted where it is printed on the original page and lands in the report with its page. | **The card** — headline figures, findings and checks, each citing its page. |
-| ![Search for "nvidia": the 10-K annual reports and other SEC filings, and the listed shares](docs/screenshots/search.png) | ![Four slides of the PowerPoint export: headline figures, results chart, margins and balance sheet, income statement table](docs/screenshots/slides.png) |
+| ![Search for "nvidia": the 10-K annual reports and other SEC filings, and the listed shares](docs/screenshots/search.png) | ![Four slides of the PowerPoint export: headline figures, key findings, results chart, margins and balance sheet](docs/screenshots/slides.png) |
 | **Search** — annual reports, quarterly reports and earlier years, to analyse or download. | **PowerPoint** — editable charts and tables, every slide names its source pages. |
 
 ![The first two pages of the PDF report: card, findings, financial highlights, charts and key ratios](docs/screenshots/report.png)
@@ -40,20 +40,20 @@ Netflix's 2022 10-K (FinanceBench PDF), read by rules, with no AI connected.
 ## Download
 
 Get the app for your system from the [latest release](../../releases/latest), unpack it and double-click it.
-No Python and no terminal are needed. Version 3.0.0 is the first stable release; the earlier ones (1.0.0–2.2.44) stay
+No Python and no terminal are needed. Version 4.0.0 is the first official release; the earlier ones (1.0.0–3.0.0) stay
 on the releases page as pre-releases, with their notes but no downloads.
 
 | System | File | Start |
 |---|---|---|
-| Windows 10/11 (64-bit) | `FilingSniffer-windows-x64.zip` | unpack, open the `FilingSniffer` folder, double-click `FilingSniffer.exe` |
-| macOS (Apple silicon) | `FilingSniffer-macos-arm64.zip` | unpack, move `Filing Sniffer.app` to Applications, double-click it |
-| Linux (x86-64, glibc 2.39+) | `FilingSniffer-linux-x64.tar.gz` | unpack, run `FilingSniffer/FilingSniffer` |
+| Windows 10/11 (64-bit) | `FilingSherlock-windows-x64.zip` | unpack, open the `FilingSherlock` folder, double-click `FilingSherlock.exe` |
+| macOS (Apple silicon) | `FilingSherlock-macos-arm64.zip` | unpack, move `Filing Sherlock.app` to Applications, double-click it |
+| Linux (x86-64, glibc 2.39+) | `FilingSherlock-linux-x64.tar.gz` | unpack, run `FilingSherlock/FilingSherlock` |
 
 The app opens in **its own window**, like any desktop program; closing the window quits it. The window uses the web
 view of the system: Microsoft Edge WebView2 on Windows (part of Windows 10 and 11), WebKit on macOS (the engine of
 Safari), Qt WebEngine on Linux (bundled). No AI is needed to start: connect one in **Settings** whenever you want the
 [AI context](#the-ai-optional-context-and-news). Starting the app again while it runs opens one more window. What it
-would print goes to `~/.filing-sniffer/app.log`. When a new version is published, the home page says so and
+would print goes to `~/.filing-sherlock/app.log`. When a new version is published, the home page says so and
 **Update now** installs it — see [Updates](#updates).
 
 If the system cannot show the window (Windows without WebView2; Linux without a display or without the X11 libraries
@@ -82,8 +82,8 @@ Chromium-based browser instead, and stops from **Quit** in the bottom bar of the
 
 | System | Double-click | Or from a terminal, in the project folder |
 |---|---|---|
-| macOS / Linux | `Start Filing Sniffer.command` | `python3 launch.py` |
-| Windows | `Start Filing Sniffer.bat` | `py launch.py` |
+| macOS / Linux | `Start Filing Sherlock.command` | `python3 launch.py` |
+| Windows | `Start Filing Sherlock.bat` | `py launch.py` |
 
 The first start creates a virtual environment (`.venv`), installs the dependencies (1–2 minutes; on Linux also Qt
 WebEngine, about 200 MB, unless PyGObject with WebKitGTK is installed) and asks for a name and email to identify
@@ -93,11 +93,11 @@ press Ctrl+C) to stop it.
 - **macOS blocks the double-click** ("cannot be verified"): use `python3 launch.py` from Terminal, or go to
   *System Settings → Privacy & Security*, click *Open Anyway* at the bottom and try again.
 - **Windows shows "Windows protected your PC"**: click *More info → Run anyway*, or use `py launch.py`.
-- Options (also for the downloaded app): `SNIFFER_PORT=9000` changes the port, `SNIFFER_LANG=de` (or any [language](#languages) code) forces the interface language, `--no-window` starts only the server (open
-  `http://127.0.0.1:8765` in a Chromium browser yourself), `SNIFFER_BROWSER="Brave Browser"` (macOS app name, or an
+- Options (also for the downloaded app): `SHERLOCK_PORT=9000` changes the port, `SHERLOCK_LANG=de` (or any [language](#languages) code) forces the interface language, `--no-window` starts only the server (open
+  `http://127.0.0.1:8765` in a Chromium browser yourself), `SHERLOCK_BROWSER="Brave Browser"` (macOS app name, or an
   executable path elsewhere) chooses the browser used when no window can be shown.
 - To build the app yourself: `pip install -r requirements.txt pyinstaller`, then
-  `pyinstaller --noconfirm packaging/filing_sniffer.spec` (the result is in `dist/`).
+  `pyinstaller --noconfirm packaging/filing_sherlock.spec` (the result is in `dist/`).
 
 ## What it reads
 
@@ -183,7 +183,7 @@ year — with the value the company filed in XBRL with the SEC for the same peri
 | Figures read that equal the filed value | **100%** (819 of 819: the same figures as from their text) |
 | Main lines found, of those the statements print | **100%** (567 of 567) |
 
-The rules were first fixed on the 40 latest reports; on the other years, which they had not seen, they then read
+Version 4.0.0 reads with the same rules as 3.0.0. The rules were first fixed on the 40 latest reports; on the other years, which they had not seen, they then read
 96.6% (2019) and 98.4% (2015–2021) right, and what was still wrong there was fixed in turn. So 100% means "no
 error left on these documents", not "no error possible": another layout can still leave a line unread or, rarely,
 read one from the wrong place. Lines a statement does not print (MGM has no "Total liabilities" row) are not counted
@@ -210,9 +210,9 @@ none wrong). For the OCR measure every page is read as a picture (`FORCE_OCR=1`)
 text.
 
 ```
-SNIFFER_SEC_UA="Your Name you@example.com" .venv/bin/python bench/accuracy.py 2019 2020   # or: latest, quarterly, APPLE_2022_10K
-FORCE_OCR=1 SNIFFER_SEC_UA="…" .venv/bin/python bench/accuracy.py quarterly PEPSICO_2023Q2_EARNINGS     # read as a scan
-SNIFFER_SEC_UA="…" .venv/bin/python bench/edgar.py     # 47 unseen 10-Ks from EDGAR, or: NVDA XOM (needs Node with Playwright)
+SHERLOCK_SEC_UA="Your Name you@example.com" .venv/bin/python bench/accuracy.py 2019 2020   # or: latest, quarterly, APPLE_2022_10K
+FORCE_OCR=1 SHERLOCK_SEC_UA="…" .venv/bin/python bench/accuracy.py quarterly PEPSICO_2023Q2_EARNINGS     # read as a scan
+SHERLOCK_SEC_UA="…" .venv/bin/python bench/edgar.py     # 47 unseen 10-Ks from EDGAR, or: NVDA XOM (needs Node with Playwright)
 ```
 
 ## Report
@@ -249,20 +249,20 @@ SNIFFER_SEC_UA="…" .venv/bin/python bench/edgar.py     # 47 unseen 10-Ks from 
     returns, drawdown and the monthly-returns heatmap;
   - the AI context section by section with the news and its links (when asked for), key ratios, the arithmetic
     checks with their pages, and how the document was read (pages shown, periods compared, what the AI read).
-- **Themes**: Note (the default: the grey-green paper and green ink of a US banknote), Vault (the same, dark) and
-  Terminal (amber on black, the look of the versions before 3.0) — the swatches
-  in the bottom bar of the home page and in the reading bar change the interface, the sniffer, the highlights and
-  the accent colour of the PDF and the slides; the choice is remembered by the app.
+- **Themes**: Ledger (the default: cool white paper, blue-black ink, a Prussian-blue pen and a yellow highlighter),
+  Ink (the same, dark) and Terminal (amber on black, the look of the versions before 3.0) — the swatches in the bottom
+  bar of the home page and in the reading bar change the interface, the lens, the highlights and the accent colour of
+  the PDF and the slides; the choice is remembered by the app.
 
-## The sniffer
+## The lens
 
-A small rolled banknote lying on its side, drawn with a few thin lines. It moves over **the original document** — the
-page images of a PDF, the filing's own HTML pages — and its nose stops at the left edge of each figure, on its line,
-lighting up while it reads. Nothing is written next to the roll: the figure is selected where it is printed, as in a
-terminal — the highlight steps over it one character at a time behind a caret — and then **stays highlighted**, with
-an underline (stronger for the headline figures), so every figure read remains marked on the page. Headings are
-selected the same way in the second colour. The roll glides from figure to figure with eased movements, left to right
-and down the page; there are no boxes and nothing flashes.
+A magnifying glass with a brass rim moves over **the original document** — the page images of a PDF, the filing's own
+HTML pages — and stops on each figure, on its line; its glass warms while it reads. Nothing is written next to the
+lens: the figure is marked where it is printed, as with a highlighter — the highlight steps over it one character at a
+time behind a caret — and then **stays highlighted**, underlined in blue ink (twice for the headline figures, as
+statements print their totals), so every figure read remains marked on the page. Headings are marked the same way in
+blue. The lens glides from figure to figure with eased movements, left to right and down the page; there are no boxes
+and nothing flashes.
 
 It always reads **every** figure on the pages it opens and adapts its pace to how many there are (about
 7 seconds for a short document, up to about 35 seconds for a long one); the headline figures (revenue, net income,
@@ -299,11 +299,11 @@ with the financial statements and the key figures).
 
 ## The AI (optional): context and news
 
-Filing Sniffer reads every figure, runs every check and writes every finding by rules, with no AI. When you want more,
+Filing Sherlock reads every figure, runs every check and writes every finding by rules, with no AI. When you want more,
 press **AI context** in the reading bar: you can add your own notes (what you want to know, your view, what to compare)
 and, if the AI in use can search the web, ask for the latest news. The AI gets:
 
-- the figures Filing Sniffer read (headline figures, statements, ratios and changes) and the findings computed from them;
+- the figures Filing Sherlock read (headline figures, statements, ratios and changes) and the findings computed from them;
 - the text of the pages — all of them when they fit in about 65k tokens, otherwise the cover, the summary sections
   (prospectus summary, risk factors, MD&A…), the statements and the pages densest with figures;
 - your notes;
@@ -312,9 +312,9 @@ and returns the kind of document, a summary, key points by theme and the news it
 on; the result appears in the side panel and in the PDF, slides and workbook, and stays with the analysis.
 
 **What is checked.** A sentence is kept only if each of its numbers is printed in the pages read, among the figures
-Filing Sniffer gave it or in your notes — or in the news item it cites. A news item is kept only with its web address;
+Filing Sherlock gave it or in your notes — or in the news item it cites. A news item is kept only with its web address;
 with the Claude API, only an address its web search actually returned. News is shown as found, with its source and
-link: Filing Sniffer does not verify what the articles say. The figures, card, checks and charts never come from the AI.
+link: Filing Sherlock does not verify what the articles say. The figures, card, checks and charts never come from the AI.
 
 **Where the news comes from.**
 
@@ -323,11 +323,11 @@ link: Filing Sniffer does not verify what the articles say. The figures, card, c
 | Claude, API key | Anthropic's web search tool, at most 6 searches per request (billed by Anthropic: $10 per 1,000 searches plus tokens — [docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)) |
 | Claude subscription (Claude Code) | Claude Code's own *WebSearch* and *WebFetch* tools, the only tools it is given |
 | ChatGPT subscription (Codex) | Codex's live web search (`web_search = "live"`), in a read-only sandbox |
-| OpenAI, Gemini, Mistral, xAI, DeepSeek, OpenRouter (API keys) | none from Filing Sniffer: context from your notes and the document only, no news |
+| OpenAI, Gemini, Mistral, xAI, DeepSeek, OpenRouter (API keys) | none from Filing Sherlock: context from your notes and the document only, no news |
 
 Connect the AI in **Settings** (the *AI: off* label at the top right of the home page opens them too). Two ways:
 
-**A subscription you already have.** Filing Sniffer runs the vendor's official command-line tool, which you install
+**A subscription you already have.** Filing Sherlock runs the vendor's official command-line tool, which you install
 and sign in to yourself; the app never sees or stores your credentials, and the usage counts toward your plan's limits.
 
 | Subscription | Tool | Set up once |
@@ -343,7 +343,7 @@ or `claude-sonnet-5-5`); empty means the tool's default.
 > Terms: Anthropic's [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance) says that
 > third-party developers may not "route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their
 > users", while it does not prevent "an end user from signing in to the unmodified Claude Code binary with their own
-> Claude subscription". Filing Sniffer does the latter (your own Claude Code, your own account, on your computer); the
+> Claude subscription". Filing Sherlock does the latter (your own Claude Code, your own account, on your computer); the
 > same page notes that plan limits "assume ordinary, individual usage". Whether this kind of use fits your plan is for
 > you to judge; for products built on Claude, Anthropic advises an API key. If in doubt, use an API key.
 
@@ -359,7 +359,7 @@ or `claude-sonnet-5-5`); empty means the tool's default.
 | DeepSeek | `deepseek-chat` | platform.deepseek.com · `DEEPSEEK_API_KEY` |
 | OpenRouter (any model it offers) | `openrouter/auto` | openrouter.ai · `OPENROUTER_API_KEY` |
 
-Keys and the choice of provider are stored in `~/.filing-sniffer/ai.json` (readable only by you) or read from the
+Keys and the choice of provider are stored in `~/.filing-sherlock/ai.json` (readable only by you) or read from the
 environment variables above.
 
 ## Updates
@@ -373,16 +373,17 @@ hours). When there is a newer one, the home page shows it, with a link to what i
 4. the app quits, and a small script swaps the folders — the old version is kept until the new one is in place, and
    put back if the swap fails — then starts the new version.
 
-Nothing changes until step 4, and your data, settings and keys in `~/.filing-sniffer/` are never touched. A copy run
+Nothing changes until step 4, and your data, settings and keys in `~/.filing-sherlock/` are never touched (the data
+folder of an earlier version is moved there at the first start). A copy run
 from the source, one in a folder it cannot write to (on macOS, an app that was not moved to Applications) and Intel
 Macs show **Download** instead, which opens the release page. Versions before 2.1.0 have no updater: download the
 latest release once by hand.
 
 ## Data and privacy
 
-The server listens on `127.0.0.1` only. Documents and responses are cached in `.data/` (in `~/.filing-sniffer/data/` by the downloaded app). The SEC identity is in
-`~/.filing-sniffer/config.json`; the default is generic and no email is sent unless you enter one. The window keeps
-its settings (interface language, theme) in `~/.filing-sniffer/webview/`. The check for updates sends GitHub nothing
+The server listens on `127.0.0.1` only. Documents and responses are cached in `.data/` (in `~/.filing-sherlock/data/` by the downloaded app). The SEC identity is in
+`~/.filing-sherlock/config.json`; the default is generic and no email is sent unless you enter one. The window keeps
+its settings (interface language, theme) in `~/.filing-sherlock/webview/`. The check for updates sends GitHub nothing
 but the app's version (in the User-Agent).
 
 Nothing goes to an AI unless you press **Run** in *AI context*: then the figures, the text of the pages read and your
@@ -397,7 +398,7 @@ notes are sent to the provider you chose (or to its command-line tool), under th
 - **Documents are data, never code.** Filings are shown sanitised (no scripts, frames, forms or event handlers) in a
   sandboxed frame with a strict Content Security Policy; text from documents and search results is escaped in the
   interface; in the Excel export it is always stored as text, never as a formula.
-- **API keys** are stored in `~/.filing-sniffer/ai.json`, created readable by you only (`0600`), or read from the
+- **API keys** are stored in `~/.filing-sherlock/ai.json`, created readable by you only (`0600`), or read from the
   environment variables above. Subscriptions use the vendor's own CLI: the app never sees those credentials.
 - **The window** shows only the app's own local page; links to news open in your browser. Files are saved through the
   system's Save dialog. On Linux, where the system forbids Chromium's sandbox to apps without an AppArmor profile
@@ -406,7 +407,7 @@ notes are sent to the provider you chose (or to its command-line tool), under th
 
 ## Known limits
 
-- A document already read is kept in `.data/` (`~/.filing-sniffer/data/` for the downloaded app); after an update of Filing Sniffer it is read again (the cache key
+- A document already read is kept in `.data/` (`~/.filing-sherlock/data/` for the downloaded app); after an update of Filing Sherlock it is read again (the cache key
   includes the version of the reading).
 - The AI context takes from a few seconds to a few minutes (longer with web search), and costs what the provider
   charges for up to about 65k input tokens plus the searches (or counts toward your subscription's limits). Each
@@ -437,13 +438,13 @@ desktop.py                    the app's window (pywebview: WebView2, WebKit, Qt 
 updater.py, VERSION           updates from the GitHub releases (a release must carry the version in VERSION)
 packaging/                    PyInstaller recipe and icon of the app; .github/workflows/build.yml builds it
 launch.py                     launcher to run from the source (venv, dependencies, then app.py; browser fallback)
-Start Filing Sniffer.command  macOS/Linux double-click wrapper
-Start Filing Sniffer.bat      Windows double-click wrapper
+Start Filing Sherlock.command macOS/Linux double-click wrapper
+Start Filing Sherlock.bat     Windows double-click wrapper
 server.py                     FastAPI server (localhost only)
 analyst/                      sources, iXBRL parser, tables, financials, statements, market sheet, PDF/HTML, AI providers and context (reader.py), PDF report, charts and themes, i18n
 analyst/locales/              translations of the reports and messages (one JSON catalog per language, keyed by the English text)
 analyst/fonts/                fonts embedded in the PDF report, with their licenses
-web/                          interface (texts in web/i18n.js), sniffer animation, live report
+web/                          interface (texts in web/i18n.js), the lens (web/lens.js), live report
 tests/                        offline tests on synthetic documents and simulated APIs
 bench/accuracy.py, edgar.py    accuracy benchmarks on real 10-K PDFs against the values filed with the SEC (need the network)
 ```
@@ -461,7 +462,7 @@ responses; they need no network.
 ## License
 
 [Apache License 2.0](LICENSE) © 2026 AC Quant Lab (see [NOTICE](NOTICE)); versions up to 2.2.44 were released under
-the MIT License. Filing Sniffer is not financial advice.
+the MIT License. Filing Sherlock is not financial advice.
 
 The fonts in `analyst/fonts/` keep their own licenses: Liberation Sans and Nanum Gothic under the SIL Open Font
 License 1.1, Droid Sans Fallback under the Apache License 2.0 (see [analyst/fonts/README.md](analyst/fonts/README.md)). The interface uses

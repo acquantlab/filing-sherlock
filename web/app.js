@@ -1,4 +1,4 @@
-import { Sniffer, hero } from "./sniffer.js";
+import { Lens, hero } from "./lens.js";
 import { THEMES, applyTheme, savedTheme, theme, themeId, rgba } from "./themes.js";
 import { LANGS, NATIVE, REPORT, UI } from "./i18n.js";
 
@@ -28,7 +28,7 @@ applyUI();
 
 // the interface language: remembered for a year, read by the server (its messages follow it), then the page reloads
 document.querySelector("#opt-ui").addEventListener("change", (e) => {
-  document.cookie = `sniffer_ui=${encodeURIComponent(e.target.value)}; path=/; max-age=31536000; SameSite=Strict`;
+  document.cookie = `sherlock_ui=${encodeURIComponent(e.target.value)}; path=/; max-age=31536000; SameSite=Strict`;
   location.reload();
 });
 
@@ -354,7 +354,7 @@ $("#set-save").addEventListener("click", async () => {
 // ------------------------------------------------------------------ reader
 
 const iframe = $("#doc"), stage = $("#stage"), layer = $("#doc-layer");
-const marksCv = $("#marks"), liveCv = $("#sniffer");
+const marksCv = $("#marks"), liveCv = $("#lens");
 
 // report wording in the language of the analysis (web/i18n.js)
 const L = () => REPORT[state.analysis?.lang] || REPORT.en;
@@ -478,7 +478,7 @@ class Director {
     this.raf = 0;
     this.playing = false;
     this.measure();
-    this.sniffer = new Sniffer(this.U);
+    this.lens = new Lens(this.U);
     new ResizeObserver(() => this.relayout()).observe(stage);
   }
 
@@ -495,7 +495,7 @@ class Director {
     this.buildStops();
   }
 
-  // the size of the document's text (the median line height) sets the scale of the sniffer and of the marks
+  // the size of the document's text (the median line height) sets the size of the lens and of the marks
   textScale() {
     const d = this.doc, root = d.getElementById("sa-doc");
     const walker = d.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -599,13 +599,14 @@ class Director {
     this.total = t;
     const mul = Math.min(5, 1 / Math.sqrt(k));
     this.pace = { k, mul, cam: Math.min(14, 4 * mul), obs: Math.max(380, 900 / mul) };
-    this.sniffer.speed = mul;
+    this.lens.speed = mul;
   }
 
-  // the nose stops at the left edge of what it reads, on its line; the roll lies to the left of it
+  // the glass is centred on what it reads
   anchor(s) {
     if (s.type === "page") return { x: s.r.x + 90 * this.U, y: s.r.y + 60 * this.U };
-    return { x: s.r.x - 4 * this.U, y: s.r.y + s.r.h / 2 };
+    const w = s.type === "h" ? Math.min(s.r.w, 2 * this.lens.R) : s.r.w;      // a long heading: its start
+    return { x: s.r.x + w / 2, y: s.r.y + s.r.h / 2 };
   }
 
   restart() {
@@ -621,7 +622,7 @@ class Director {
     $("#r-sec-title").textContent = "";
     $("#r-table thead").innerHTML = ""; $("#r-table tbody").innerHTML = "";
     this.cam = { x: 0, y: Math.max(0, this.start0.y - 200) };
-    this.sniffer.place(this.start0.x, this.start0.y);
+    this.lens.place(this.start0.x, this.start0.y);
     this.playing = true;
     $("#play").textContent = tr("pause");
     this.last = performance.now();
@@ -674,12 +675,12 @@ class Director {
       this.arrive(this.timeline[this.idx]);
     }
     const goal = this.bodyAt(t);
-    if (!still) this.sniffer.update(goal, dt);
+    if (!still) this.lens.update(goal, dt);
 
-    // the camera follows the sniffer down the page, and stays on the middle of the page sideways
+    // the camera follows the lens down the page, and stays on the middle of the page sideways
     const s = this.scale, vw = this.W / s, vh = this.H / s;
-    const tx = Math.max(0, Math.min(this.docW - vw, (this.lanes[this.page] ?? this.sniffer.x) - vw * 0.5));
-    const ty = Math.max(0, Math.min(this.docH - vh, this.sniffer.y - vh * 0.42));
+    const tx = Math.max(0, Math.min(this.docW - vw, (this.lanes[this.page] ?? this.lens.x) - vw * 0.5));
+    const ty = Math.max(0, Math.min(this.docH - vh, this.lens.y - vh * 0.42));
     const k = still || reduced ? 1 : Math.min(1, dt * this.pace.cam);
     this.cam.x += (Math.max(0, tx) - this.cam.x) * k;
     this.cam.y += (ty - this.cam.y) * k;
@@ -697,7 +698,7 @@ class Director {
   }
 
   // a stop is reached: the figure (or heading) becomes the live selection and the previous one settles;
-  // the nose of the sniffer lights up (the figure is read where it is printed, nothing is written next to the roll)
+  // the glass of the lens warms (the figure is read where it is printed, nothing is written beside it)
   arrive(g) {
     const s = g.s, now = this.clock;
     if (s.first && s.page !== this.page) this.enterPage(s.page);
@@ -710,7 +711,7 @@ class Director {
     if (s.type !== "f") return;
     const lk = s.label && `${Math.round(s.label.x)}|${Math.round(s.label.y)}`;
     if (lk && !this.labelled.has(lk)) { this.labelled.add(lk); this.marks.push({ kind: "label", r: s.label, t: now }); }
-    this.sniffer.sniff();
+    this.lens.focus();
     this.count++;
     $("#r-n").textContent = this.count.toLocaleString(L().locale);
     this.report(s);
@@ -753,9 +754,9 @@ class Director {
     while (list.children.length > 400) list.lastChild.remove();
   }
 
-  // Marks, like a selection in a terminal: the highlight steps over the figure one character cell at a time behind a caret,
-  // stays while the figure is read, then settles into a lighter highlight with an underline that stays: every figure
-  // read remains clearly marked on the original page. No boxes.
+  // Marks, as with a highlighter and a pen on a printed filing: the highlight steps over the figure one character at a
+  // time behind a caret, stays while the figure is read, then settles into a lighter highlight underlined in blue ink
+  // (twice for the headline figures, as statements print totals), so every figure read remains marked on the page.
   draw() {
     const s = this.scale, dpr = this.dpr, now = this.clock, th = theme(), U = this.U;
     const set = (ctx) => { ctx.setTransform(dpr * s, 0, 0, dpr * s, -this.cam.x * s * dpr, -this.cam.y * s * dpr); };
@@ -783,14 +784,18 @@ class Director {
         continue;
       }
       const rest = mk === this.cur ? 0 : smooth(Math.min(1, (now - (mk.t1 ?? mk.t)) / settle));
-      const color = mk.kind === "head" ? th.sight : th.ping, quiet = mk.kind === "head" ? 0.08 : mk.key ? 0.34 : 0.24;
-      m.fillStyle = rgba(color, 0.42 + (quiet - 0.42) * rest);
+      const head = mk.kind === "head", color = head ? th.sight : th.ping;
+      const live = head ? 0.26 : 0.8, quiet = head ? 0.07 : mk.key ? 0.62 : 0.5;
+      m.fillStyle = rgba(color, live + (quiet - live) * rest);
       m.fillRect(x, r.y, w, r.h);
-      m.fillStyle = color;
-      m.fillRect(x, r.y + r.h + 0.5 * U, w, Math.max(1, (mk.key ? 2.2 : 1.5) * U));
+      if (head) continue;
+      const lw = Math.max(1, 1.2 * U), y0 = r.y + r.h + 0.6 * U;
+      m.fillStyle = th.pen;
+      m.fillRect(x, y0, w, lw);
+      if (mk.key) m.fillRect(x, y0 + 2 * lw, w, lw);
     }
 
-    // above the page: the caret of the live selection and the sniffer
+    // above the page: the caret of the live selection and the lens
     const c = liveCv.getContext("2d");
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, liveCv.width, liveCv.height);
@@ -799,11 +804,11 @@ class Director {
     if (cur && !reduced) {
       const g = grown(cur);
       if (g < 1 || Math.floor(performance.now() / 380) % 2 === 0) {
-        c.fillStyle = cur.kind === "head" ? th.sight : th.ping;
+        c.fillStyle = cur.kind === "head" ? th.sight : th.pen;
         c.fillRect(cur.r.x - 2 + (cur.r.w + 4) * g, cur.r.y - 1, Math.max(1.2, 1.6 * U), cur.r.h + 2);
       }
     }
-    this.sniffer.draw(c);
+    this.lens.draw(c);
   }
 
   async finale() {

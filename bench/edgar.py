@@ -6,7 +6,7 @@ bench/accuracy.py.
     .venv/bin/python bench/edgar.py [TICKER ...]          (default: every company in TICKERS)
 
 Needs Node with Playwright and Chromium (bench/print_pdf.js) and the network (www.sec.gov, data.sec.gov).
-Cache in bench/.cache/edgar/; SNIFFER_SEC_UA as for bench/accuracy.py. JOBS=4 processes.
+Cache in bench/.cache/edgar/; SHERLOCK_SEC_UA as for bench/accuracy.py. JOBS=4 processes.
 """
 import json
 import os

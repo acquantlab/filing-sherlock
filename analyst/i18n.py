@@ -10,7 +10,7 @@ t("Ricavi {x}", "Revenue {x}", x=…), so that one key serves every value. A tex
 back to English and is recorded in MISSING (the tests require it to stay empty).
 
 Interface language: the one chosen in the page (a cookie the server reads per request), else the operating
-system's language when it is one of these, else English; SNIFFER_LANG=<code> forces it.
+system's language when it is one of these, else English; SHERLOCK_LANG=<code> forces it.
 Report language: chosen per analysis with `using(lang)`. Both live in context variables, so worker threads
 never mix languages.
 
@@ -128,9 +128,9 @@ _SYSTEM: Optional[str] = None
 
 
 def system_lang() -> str:
-    """The operating system's language when it is one of LANGS, otherwise 'en' (SNIFFER_LANG forces one)."""
+    """The operating system's language when it is one of LANGS, otherwise 'en' (SHERLOCK_LANG forces one)."""
     global _SYSTEM
-    forced = os.environ.get("SNIFFER_LANG", "").lower()
+    forced = os.environ.get("SHERLOCK_LANG", "").lower()
     if forced in LANGS:
         return forced
     if _SYSTEM is None:
