@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Filing Sniffer launcher for macOS, Windows and Linux.
+"""Filing Sherlock launcher for macOS, Windows and Linux.
 
     python3 launch.py            (Windows: py launch.py)
 
@@ -7,7 +7,7 @@ Creates .venv with Python 3.10+, installs requirements when they change, asks on
 for the SEC contact, then runs the app (app.py): the local server in its own window.
 Where the system cannot show that window, the page opens in a Chromium-based
 browser (Chrome, Brave, Edge, Arc, ...) instead: the default browser if it is one,
-otherwise the first one installed. Set SNIFFER_BROWSER to force a browser
+otherwise the first one installed. Set SHERLOCK_BROWSER to force a browser
 (an app name on macOS, an executable path elsewhere). --no-window (or --no-browser)
 starts the server only.
 
@@ -32,18 +32,19 @@ def ui(it, en):
     return en
 
 ROOT = Path(__file__).resolve().parent
-PORT = int(os.environ.get("SNIFFER_PORT", "8765"))
+PORT = int(os.environ.get("SHERLOCK_PORT", "8765"))
 URL = "http://127.0.0.1:%d/" % PORT
 WIN = os.name == "nt"
 MAC = sys.platform == "darwin"
 VENV = ROOT / ".venv"
 VPY = VENV / ("Scripts/python.exe" if WIN else "bin/python")
-CONFIG = Path.home() / ".filing-sniffer" / "config.json"
-if (Path.home() / ".report-sniffer").is_dir() and not CONFIG.parent.exists():   # the folder before the rename (3.0.0)
-    try:
-        (Path.home() / ".report-sniffer").rename(CONFIG.parent)
-    except OSError:
-        pass
+CONFIG = Path.home() / ".filing-sherlock" / "config.json"
+for _old in (".filing-sniffer", ".report-sniffer"):   # folders of earlier versions
+    if not CONFIG.parent.exists() and (Path.home() / _old).is_dir():
+        try:
+            (Path.home() / _old).rename(CONFIG.parent)
+        except OSError:
+            pass
 PY_DOWNLOAD = "https://www.python.org/downloads/"
 
 # Chromium-based browsers, in order of preference
@@ -151,7 +152,7 @@ def _mac_default_browser():
 
 
 def _open_mac():
-    forced = os.environ.get("SNIFFER_BROWSER")
+    forced = os.environ.get("SHERLOCK_BROWSER")
     if forced:
         return subprocess.run(["open", "-a", forced, URL]).returncode == 0
     default = _mac_default_browser()
@@ -195,7 +196,7 @@ def _win_exe(name, rel_paths):
 
 
 def _open_windows():
-    forced = os.environ.get("SNIFFER_BROWSER")
+    forced = os.environ.get("SHERLOCK_BROWSER")
     if forced:
         subprocess.Popen([forced, URL])
         return True
@@ -211,7 +212,7 @@ def _open_windows():
 
 
 def _open_linux():
-    forced = os.environ.get("SNIFFER_BROWSER")
+    forced = os.environ.get("SHERLOCK_BROWSER")
     for name in ([forced] if forced else []) + LINUX_BROWSERS:
         exe = shutil.which(name) if name else None
         if exe:
@@ -228,8 +229,8 @@ def open_browser():
     if not ok:
         say(ui("Nessun browser Chromium trovato (Chrome, Brave, Edge, Arc): apro il browser predefinito.",
                "No Chromium-based browser found (Chrome, Brave, Edge, Arc): opening the default browser."))
-        say(ui("Filing Sniffer richiede un browser basato su Chromium; Safari e Firefox non sono supportati.",
-               "Filing Sniffer needs a Chromium-based browser; Safari and Firefox are not supported."))
+        say(ui("Filing Sherlock richiede un browser basato su Chromium; Safari e Firefox non sono supportati.",
+               "Filing Sherlock needs a Chromium-based browser; Safari and Firefox are not supported."))
         webbrowser.open(URL)
 
 
@@ -257,10 +258,10 @@ def main():
         return 1
     ask_sec_identity()
     if server_up():
-        say(ui("Filing Sniffer è già in esecuzione: apro un'altra finestra.", "Filing Sniffer is already running: opening one more window."))
+        say(ui("Filing Sherlock è già in esecuzione: apro un'altra finestra.", "Filing Sherlock is already running: opening one more window."))
     else:
-        say(ui("Avvio Filing Sniffer: la sua finestra si apre tra poco (chiuderla, Ctrl+C o chiudere questo terminale lo ferma).",
-               "Starting Filing Sniffer: its window opens in a moment (closing it, Ctrl+C or closing this terminal stops it)."))
+        say(ui("Avvio Filing Sherlock: la sua finestra si apre tra poco (chiuderla, Ctrl+C o chiudere questo terminale lo ferma).",
+               "Starting Filing Sherlock: its window opens in a moment (closing it, Ctrl+C or closing this terminal stops it)."))
         say(ui("L'AI è facoltativa: collegala nelle Impostazioni per aggiungere contesto e notizie a un'analisi.",
                "The AI is optional: connect one in Settings to add context and news to an analysis."))
     no_window = "--no-browser" in sys.argv or "--no-window" in sys.argv

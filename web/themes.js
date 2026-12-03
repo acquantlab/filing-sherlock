@@ -1,41 +1,47 @@
-// Colour themes: the interface (CSS variables), the sniffer, the marks on the page and the exported reports
+// Colour themes: the interface (CSS variables), the lens, the marks on the page and the exported reports
 // (analyst/themes.py holds the same ids). The choice is remembered in this browser.
 //
-// Note and Vault take their colours from the US banknote the sniffer is rolled from: the grey-green paper, the
-// green ink of its back, the brighter green of the Treasury seal. Terminal is the amber screen of the earlier versions.
+// Ink and Ledger take their colours from the app icon: a white loupe on an ink tile, a green and a red candle in its
+// glass. Ink, the default, is the icon itself; Ledger is the same ink on white paper. Green and red only ever say up and
+// down; yellow is the highlighter that marks a figure once it has been read. Terminal is amber on black.
 
-import { COLORS } from "./sniffer.js";
+import { COLORS } from "./lens.js";
 
+// Ledger (light), and the variables every theme starts from
 const base = {
-  "--paper": "#e7ebe2", "--panel": "#f6f7f2", "--bar": "#dde3d8", "--stage": "#cdd6ca", "--line": "#bfc9bc", "--faint": "#dfe5da",
-  "--text": "#14221a", "--text2": "#34453b", "--muted": "#5f6f65", "--wait": "#a3b0a6",
-  "--accent": "#2c5b45", "--accent-ink": "#f6f7f2", "--accent-soft": "#d6e3d6", "--seal": "#1f7a4f", "--input": "#14221a",
-  "--sel": "#cfe3d3", "--sel-ink": "#0e2a1c", "--link": "#1f5d8c", "--engrave": "#2c5b45",
-  "--up": "#1c7a4a", "--down": "#b3261e", "--ok": "#1c7a4a", "--veil": "rgba(231, 235, 226, .92)",
-  "--warn-bg": "#f7e4e1", "--warn-ink": "#5e1712",
+  "--paper": "#f4f6f8", "--panel": "#ffffff", "--bar": "#e9edf1", "--stage": "#dde3e9", "--line": "#cfd7df", "--faint": "#e9edf1",
+  "--text": "#131b24", "--text2": "#354352", "--muted": "#5c6a78", "--wait": "#a8b3be",
+  "--accent": "#131b24", "--accent-ink": "#ffffff", "--accent-soft": "#e3e8ed", "--seal": "#131b24", "--input": "#131b24",
+  "--sel": "#fbefc4", "--sel-ink": "#131b24", "--link": "#1f5f99", "--highlight": "#f6cf45", "--rim": "#131b24", "--handle": "#131b24",
+  "--up": "#17804c", "--down": "#c0302c", "--ok": "#17804c", "--veil": "rgba(244, 246, 248, .94)",
+  "--warn-bg": "#f9e4e2", "--warn-ink": "#5e1712",
   "--serif": '"Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif',
   "--sans": '"Public Sans", "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif',
-  "--radius": "6px",
+  "--radius": "6px", "--hover": "1.7",
 };
 
+// on the page (printed on white whatever the theme): the highlighter for the figures, ink for underlines and the loupe
+const page = { ping: "#f6cf45", pen: "#131b24", sight: "#131b24", marker: "#f9e08a" };
+const loupe = { rim: "#131b24", handle: "#131b24", glass: "#ffffff", warm: "#f6cf45" };
+
 export const THEMES = {
-  note: {
-    name: { en: "Note (light)", it: "Banconota (chiaro)", es: "Billete (claro)", fr: "Billet (clair)", de: "Schein (hell)", pt: "Cédula (claro)", ru: "Банкнота (светлая)", zh: "钞票（浅色）", ja: "紙幣（明るい）" }, swatch: "#e7ebe2",
-    css: base,
-    sniffer: { back: "#e3ebdd", frame: "#2c5b45", mark: "#2c5b45" },
-    ping: "#1f8a57", sight: "#a45a1c", marker: "#f0d66a",
-  },
-  vault: {
-    name: { en: "Vault (dark)", it: "Caveau (scuro)", es: "Bóveda (oscuro)", fr: "Coffre (sombre)", de: "Tresor (dunkel)", pt: "Cofre (escuro)", ru: "Хранилище (тёмная)", zh: "金库（深色）", ja: "金庫（暗い）" }, swatch: "#1b2a21", dark: true,
+  ink: {
+    name: { en: "Ink (dark)", it: "Inchiostro (scuro)", es: "Tinta (oscuro)", fr: "Encre (sombre)", de: "Tinte (dunkel)", pt: "Tinta (escuro)", ru: "Чернила (тёмная)", zh: "墨水（深色）", ja: "インク（暗い）" }, swatch: "#131b24", dark: true,
     css: { ...base,
-      "--paper": "#101813", "--panel": "#151f19", "--bar": "#1a261f", "--stage": "#0b110d", "--line": "#2d3d33", "--faint": "#1f2b24",
-      "--text": "#e3eadf", "--text2": "#bccabf", "--muted": "#8a9b90", "--wait": "#4c5c52",
-      "--accent": "#86c9a0", "--accent-ink": "#0e1a13", "--accent-soft": "#1d3427", "--seal": "#86c9a0", "--input": "#e3eadf",
-      "--sel": "#244a35", "--sel-ink": "#f2f7ef", "--link": "#8fc3ea", "--engrave": "#86c9a0",
-      "--up": "#6fd39a", "--down": "#ff8a7a", "--ok": "#6fd39a", "--veil": "rgba(16, 24, 19, .92)",
-      "--warn-bg": "#3a1612", "--warn-ink": "#ffd3cc" },
-    sniffer: { back: "#1d3427", frame: "#86c9a0", mark: "#e3eadf" },
-    ping: "#2fae6a", sight: "#d9873a", marker: "#f0d66a",
+      "--paper": "#0a0f15", "--panel": "#131b24", "--bar": "#0f161e", "--stage": "#06090d", "--line": "#243140", "--faint": "#18222d",
+      "--text": "#e9edf1", "--text2": "#bcc6d0", "--muted": "#8e9aa6", "--wait": "#4a5866",
+      "--accent": "#f4f6f8", "--accent-ink": "#0a0f15", "--accent-soft": "#1f2a36", "--seal": "#f4f6f8", "--input": "#f4f6f8",
+      "--sel": "#1f2a36", "--sel-ink": "#ffffff", "--link": "#9cc3ea", "--highlight": "#f6cf45", "--rim": "#f4f6f8", "--handle": "#f4f6f8",
+      "--up": "#34c77b", "--down": "#f0524f", "--ok": "#34c77b", "--veil": "rgba(10, 15, 21, .93)",
+      "--warn-bg": "#3a1614", "--warn-ink": "#ffd3cc", "--hover": ".86" },
+    lens: loupe,
+    ...page,
+  },
+  ledger: {
+    name: { en: "Ledger (light)", it: "Registro (chiaro)", es: "Libro mayor (claro)", fr: "Grand livre (clair)", de: "Hauptbuch (hell)", pt: "Razão (claro)", ru: "Гроссбух (светлая)", zh: "账簿（浅色）", ja: "台帳（明るい）" }, swatch: "#f4f6f8",
+    css: base,
+    lens: loupe,
+    ...page,
   },
   terminal: {
     name: { en: "Terminal (amber)", it: "Terminale (ambra)", es: "Terminal (ámbar)", fr: "Terminal (ambre)", de: "Terminal (Bernstein)", pt: "Terminal (âmbar)", ru: "Терминал (янтарь)", zh: "终端（琥珀色）", ja: "ターミナル（琥珀）" }, swatch: "#ff9f1a", dark: true,
@@ -43,17 +49,17 @@ export const THEMES = {
       "--paper": "#000000", "--panel": "#07090c", "--bar": "#12161b", "--stage": "#000000", "--line": "#2a3038", "--faint": "#181c22",
       "--text": "#ece9df", "--text2": "#c4c1b6", "--muted": "#878c96", "--wait": "#4a4f58",
       "--accent": "#ff9f1a", "--accent-ink": "#000000", "--accent-soft": "#2b1c05", "--seal": "#ff9f1a", "--input": "#ffd34d",
-      "--sel": "#0a2f6b", "--sel-ink": "#ffffff", "--link": "#5aa2ff", "--engrave": "#ff9f1a",
+      "--sel": "#0a2f6b", "--sel-ink": "#ffffff", "--link": "#5aa2ff", "--highlight": "#ffd34d", "--rim": "#ff9f1a", "--handle": "#878c96",
       "--up": "#2fd27a", "--down": "#ff5147", "--ok": "#2fd27a", "--veil": "rgba(0, 0, 0, .88)",
       "--warn-bg": "#2a0b09", "--warn-ink": "#ffc9c4",
       "--serif": '"IBM Plex Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace',
-      "--sans": '"IBM Plex Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace', "--radius": "0px" },
-    sniffer: { back: "#000000", frame: "#ff9f1a", mark: "#f4f1e8" },
-    ping: "#e07b00", sight: "#1f6fe0", marker: "#ffd34d",
+      "--sans": '"IBM Plex Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace', "--radius": "0px", "--hover": "1.1" },
+    lens: { rim: "#ff9f1a", handle: "#000000", glass: "#ffffff", warm: "#ffd34d" },
+    ping: "#ffb02e", pen: "#e07b00", sight: "#1f6fe0", marker: "#ffd34d",
   },
 };
 
-const DEFAULT = "note";
+const DEFAULT = "ink";
 let current = DEFAULT;
 
 export function themeId() { return current; }
@@ -65,13 +71,13 @@ export function applyTheme(id) {
   for (const [k, v] of Object.entries(th.css)) root.style.setProperty(k, v);
   root.dataset.theme = current;
   root.style.colorScheme = th.dark ? "dark" : "light";
-  Object.assign(COLORS, th.sniffer, { ping: th.ping, sight: th.sight });
-  try { localStorage.setItem("sniffer-theme", current); } catch { /* private window: not remembered */ }
+  Object.assign(COLORS, th.lens);
+  try { localStorage.setItem("sherlock-theme", current); } catch { /* private window: not remembered */ }
   return th;
 }
 
 export function savedTheme() {
-  try { return localStorage.getItem("sniffer-theme") || DEFAULT; } catch { return DEFAULT; }
+  try { return localStorage.getItem("sherlock-theme") || DEFAULT; } catch { return DEFAULT; }
 }
 
 // "rgba(r,g,b,a)" from "#rrggbb"

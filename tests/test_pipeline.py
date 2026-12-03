@@ -92,7 +92,7 @@ def test_pdf(tmp_path):
 
 
 def test_sec_user_agent_is_generic_by_default(monkeypatch):
-    monkeypatch.delenv("SNIFFER_SEC_UA", raising=False)
+    monkeypatch.delenv("SHERLOCK_SEC_UA", raising=False)
     monkeypatch.setattr(sources, "config", lambda: {})
     assert "@" in sources.sec_user_agent() and "example.com" in sources.sec_user_agent()
 
@@ -161,9 +161,9 @@ def test_market_sheet_english():
 
 
 def test_report_language_defaults_to_system_language(monkeypatch):
-    monkeypatch.setenv("SNIFFER_LANG", "it")
+    monkeypatch.setenv("SHERLOCK_LANG", "it")
     a = pipeline.run({"kind": "upload", "data": (FIX / "sec_10k.htm").read_bytes(), "name": "x.htm"}, lambda *_: None)
     assert a["lang"] == "it"
-    monkeypatch.setenv("SNIFFER_LANG", "en")
+    monkeypatch.setenv("SHERLOCK_LANG", "en")
     b = pipeline.run({"kind": "upload", "data": (FIX / "sec_10k.htm").read_bytes(), "name": "x.htm"}, lambda *_: None)
     assert b["lang"] == "en"

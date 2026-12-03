@@ -3,8 +3,8 @@
 SEC EDGAR     company list, submissions, filing documents (10-K, 10-Q, 20-F, 40-F)
 Yahoo Finance search across every asset class and daily price history
 
-SEC asks for a User-Agent that identifies the caller: set SNIFFER_SEC_UA or
-"sec_user_agent" in ~/.filing-sniffer/config.json. The default is generic.
+SEC asks for a User-Agent that identifies the caller: set SHERLOCK_SEC_UA or
+"sec_user_agent" in ~/.filing-sherlock/config.json. The default is generic.
 """
 from __future__ import annotations
 
@@ -24,9 +24,9 @@ from lxml import html as lxml_html
 from .i18n import ui
 
 ROOT = Path(__file__).resolve().parent.parent
-CACHE = Path(os.environ.get("SNIFFER_DATA_DIR", ROOT / ".data"))
-CONFIG_FILE = Path.home() / ".filing-sniffer" / "config.json"
-DEFAULT_SEC_UA = "FilingSniffer/1.0 (local research tool; filing-sniffer@example.com)"
+CACHE = Path(os.environ.get("SHERLOCK_DATA_DIR", ROOT / ".data"))
+CONFIG_FILE = Path.home() / ".filing-sherlock" / "config.json"
+DEFAULT_SEC_UA = "FilingSherlock/1.0 (local research tool; filing-sherlock@example.com)"
 BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 SEC_FORMS = ("10-K", "10-K/A", "20-F", "40-F", "10-Q", "S-1", "S-1/A", "F-1", "F-1/A", "424B4", "424B1")
 REG_FORMS = ("424B4", "424B1", "S-1/A", "S-1", "F-1/A", "F-1")        # IPO prospectuses and registration statements
@@ -47,7 +47,7 @@ def config() -> dict:
 
 
 def sec_user_agent() -> str:
-    return os.environ.get("SNIFFER_SEC_UA") or config().get("sec_user_agent") or DEFAULT_SEC_UA
+    return os.environ.get("SHERLOCK_SEC_UA") or config().get("sec_user_agent") or DEFAULT_SEC_UA
 
 
 _client: Optional[httpx.Client] = None

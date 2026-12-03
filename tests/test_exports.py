@@ -115,7 +115,7 @@ def test_export_routes(no_ai):
     import server
     a = s1()
     client = TestClient(server.app, base_url="http://127.0.0.1:8765")
-    r = client.get(f"/api/doc/{a['id']}/report.pptx", params={"theme": "vault"})
+    r = client.get(f"/api/doc/{a['id']}/report.pptx", params={"theme": "ink"})
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/vnd.openxmlformats-officedocument.presentationml")
     assert 'filename="example-ai-pbc-slides-en.pptx"' in r.headers["content-disposition"] and r.content[:2] == b"PK"
     r = client.get(f"/api/doc/{a['id']}/data.xlsx")

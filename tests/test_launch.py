@@ -25,7 +25,7 @@ def _record(monkeypatch, installed):
         ok = cmd[1] == "-b" and cmd[2] in installed
         return subprocess.CompletedProcess(cmd, 0 if ok else 1)
     monkeypatch.setattr(launch.subprocess, "run", fake_run)
-    monkeypatch.delenv("SNIFFER_BROWSER", raising=False)
+    monkeypatch.delenv("SHERLOCK_BROWSER", raising=False)
     return calls
 
 

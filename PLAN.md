@@ -1,7 +1,7 @@
-# Filing Sniffer — design notes
+# Filing Sherlock — design notes
 
-A terminal-style reader for financial documents: an animated sniffer (a small rolled banknote) goes over a
-financial document page by page, the figures it reads are selected as in a terminal and flow into a live
+A reader for financial documents: an animated lens (a magnifying glass) goes over a
+financial document page by page, the figures it reads are marked on the page and flow into a live
 report; at the end come the key findings and a summary card. It must work for **any
 financial instrument** and run locally (macOS, Windows, Linux) as a desktop app with its own window.
 
@@ -14,7 +14,7 @@ financial instrument** and run locally (macOS, Windows, Linux) as a desktop app 
 - [x] `analyst/tables.py` — HTML statement tables: grid with colspans, column periods from the headers (FY, 6M, 3M,
       as of), change / pro forma / percentage columns, scale; latest period vs the same period a year earlier
 - [x] Paged HTML (EDGAR PDF-to-HTML page boxes, SGML envelopes), printed page numbers for citations
-- [x] `analyst/themes.py` + `web/themes.js` — colour themes for the app, the sniffer and the exports
+- [x] `analyst/themes.py` + `web/themes.js` — colour themes for the app, the lens and the exports
 - [x] `analyst/market.py` — generated market sheet for instruments without statements
 - [x] `analyst/generic.py` — PDF (page image + word layer) and plain HTML
 - [x] `analyst/ai.py` — AI providers (required): Anthropic SDK (streamed); OpenAI, Gemini, Mistral, xAI, DeepSeek,
@@ -28,9 +28,9 @@ financial instrument** and run locally (macOS, Windows, Linux) as a desktop app 
 - [x] `analyst/i18n.py` + `analyst/locales/` + `web/i18n.js` — nine languages (en, it, es, fr, de, pt, ru, zh, ja) for the
       interface and the reports; per-language number, amount and date formats; CJK line breaking in the PDF
 - [x] `analyst/pipeline.py` — one analysis format for the web app, sanitised `view.html`
-- [x] `server.py`, `web/` — sniffer animation, pacing, live report, finale, report download; search results offer
+- [x] `server.py`, `web/` — lens animation, pacing, live report, finale, report download; search results offer
       *Analyse* or *Download original* (`/api/original`: SEC filing, ESEF report, price history CSV)
-- [x] `launch.py` + `Start Filing Sniffer.command` / `.bat` — venv, dependencies, then the app in its own window (`app.py`, `desktop.py`)
+- [x] `launch.py` + `Start Filing Sherlock.command` / `.bat` — venv, dependencies, then the app in its own window (`app.py`, `desktop.py`)
 - [x] `app.py` + `packaging/` + `.github/workflows/build.yml` — downloadable app for Windows, macOS and Linux
 - [x] Offline tests (`tests/`): synthetic documents, simulated APIs, launcher browser choice
 - [x] Real documents, read without the AI (the deterministic layer the AI builds on), figures compared with the
@@ -63,7 +63,7 @@ financial instrument** and run locally (macOS, Windows, Linux) as a desktop app 
 | Crypto, indices, FX, commodities, ETFs, funds | Generated market sheet | Yahoo `/v8/finance/chart/{symbol}`, search `/v1/finance/search` |
 | Anything else | Uploaded or linked PDF / HTML | upload / URL |
 
-- SEC requires a User-Agent with a contact: `SNIFFER_SEC_UA` or `~/.filing-sniffer/config.json`; the launcher asks
+- SEC requires a User-Agent with a contact: `SHERLOCK_SEC_UA` or `~/.filing-sherlock/config.json`; the launcher asks
   once, the default is generic.
 - Page structure: SEC = `<body>` children split by `<hr style="page-break-after:always">`; ESEF = `div.pageView`
   (HTML pages rendered from PDF, tens of MB, CSS with base64 images → CSS filtered to the classes on shown pages).
@@ -85,12 +85,12 @@ Every figure cites its page; the occurrence highlighted is the one on the page w
 ## Interface
 
 - Document in a full-height same-origin iframe (sandboxed, no scripts), scaled; overlays in document coordinates.
-- Sniffer (canvas, `web/sniffer.js`): a small rolled banknote on its side, a few thin lines; its nose stops at the
-  left edge of each figure and types it out in a small readout above it; it follows the itinerary with a damped spring.
-- Marks: a terminal selection — the highlight steps over the figure one character at a time behind a caret, then
-  settles into an underline.
-- Interface: a market-data terminal — one monospace family, square corners, accent colour for labels and commands,
-  light for data, blue for the selection; themes Terminal (default), Phosphor, Desk, Paper.
+- Lens (canvas, `web/lens.js`): a magnifying glass whose glass frames the figure being read; it follows the itinerary
+  with a damped spring.
+- Marks: the figure being read is highlighted on the page and underlined in blue ink; headline figures are
+  double-underlined, as statement totals are.
+- Interface: paper and ink — a light sheet with a Prussian-blue accent for commands and underlines; themes Ledger
+  (light, default), Ink (dark), Terminal.
 - Pacing: every figure on the shown pages is visited; the pace scales with their number (≈7 s to ≈35 s); headline
   figures keep at least 0.45 s.
 - Speed: PDF pages are chosen from plain text and only the chosen pages get word boxes and (JPEG) images.
@@ -105,5 +105,5 @@ The first start shows a setup that cannot be skipped: a subscription (Claude Cod
 signed in by the user) or an API key, then a test call. Anthropic through the `anthropic` SDK 2.x (`claude-opus-5-5`, `output_config` json_schema, `fallbacks="default"`,
 refusals handled); OpenAI, Google Gemini, Mistral, xAI, DeepSeek and OpenRouter through their OpenAI-compatible
 `/chat/completions` endpoints with JSON mode (retried without it when a model rejects it). Provider, key and model
-are set in Settings (`~/.filing-sniffer/ai.json`) or via environment variables. Numbers in generated observations
+are set in Settings (`~/.filing-sherlock/ai.json`) or via environment variables. Numbers in generated observations
 must match the figures they cite, otherwise the observation is dropped; provider errors become report warnings.

@@ -1,5 +1,5 @@
 @echo off
-rem Filing Sniffer for Windows: double-click, or run  py launch.py
+rem Filing Sherlock for Windows: double-click, or run  py launch.py
 chcp 65001 >nul
 cd /d "%~dp0"
 where py >nul 2>nul
@@ -13,7 +13,7 @@ if %errorlevel%==0 (
   goto end
 )
 echo Python 3.10 or newer is required: https://www.python.org/downloads/windows/
-echo In the installer tick "Add python.exe to PATH", then start Filing Sniffer again.
+echo In the installer tick "Add python.exe to PATH", then start Filing Sherlock again.
 start "" https://www.python.org/downloads/windows/
 :end
 pause

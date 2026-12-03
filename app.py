@@ -1,10 +1,10 @@
-"""Filing Sniffer as a desktop app: the entry point of the downloadable builds (packaging/filing_sniffer.spec) and of
+"""Filing Sherlock as a desktop app: the entry point of the downloadable builds (packaging/filing_sherlock.spec) and of
 launch.py when it runs from the source.
 
 Starts the local server inside this process and shows it in the app's own window (desktop.py); closing the window
 quits. Where no window can be shown (no web view on the system) the page opens in a browser as before, and the app
 stops from "Quit" in the bottom bar of its home page. What the downloadable app would print goes to
-~/.filing-sniffer/app.log. Starting it again while it runs opens one more window on it.
+~/.filing-sherlock/app.log. Starting it again while it runs opens one more window on it.
 
     --no-window    start the server only (also --no-browser)
     --selftest     check that everything the builds must contain is there, then exit
@@ -15,9 +15,9 @@ import threading
 import time
 from pathlib import Path
 
-import analyst  # noqa: F401  (moves ~/.report-sniffer, the folder before the rename, to ~/.filing-sniffer)
+import analyst  # noqa: F401  (moves the data folder of earlier versions to ~/.filing-sherlock)
 
-HOME = Path.home() / ".filing-sniffer"
+HOME = Path.home() / ".filing-sherlock"
 
 
 def selftest():
@@ -49,7 +49,7 @@ def selftest():
     import updater
     if not updater.parse(updater.current()):                # the version the update check compares with the releases
         raise SystemExit("VERSION missing or malformed: %r" % updater.current())
-    missing = [n for n in ("index.html", "app.js", "app.css", "sniffer.js", "themes.js", "i18n.js") if not (server.WEB / n).exists()]
+    missing = [n for n in ("index.html", "app.js", "app.css", "lens.js", "themes.js", "i18n.js") if not (server.WEB / n).exists()]
     if missing:
         raise SystemExit("missing web files: %s" % ", ".join(missing))
     from analyst import typefaces
@@ -76,7 +76,7 @@ def main():
     import launch
     HOME.mkdir(parents=True, exist_ok=True)
     if getattr(sys, "frozen", False):
-        os.environ.setdefault("SNIFFER_DATA_DIR", str(HOME / "data"))     # the app folder itself may be read-only
+        os.environ.setdefault("SHERLOCK_DATA_DIR", str(HOME / "data"))     # the app folder itself may be read-only
         sys.stdout = sys.stderr = open(HOME / "app.log", "a", buffering=1, encoding="utf-8")
     if "--selftest" in sys.argv:
         return selftest()
@@ -100,14 +100,14 @@ def main():
         if launch.server_up():
             break
         if not thread.is_alive():
-            print(f"the server did not start (is port {server.PORT} in use? set SNIFFER_PORT to change it)", file=sys.stderr)
+            print(f"the server did not start (is port {server.PORT} in use? set SHERLOCK_PORT to change it)", file=sys.stderr)
             return 1
         time.sleep(0.25)
-    os.environ["SNIFFER_WINDOW"] = "1"             # the page knows it is in the app's window (server.index)
+    os.environ["SHERLOCK_WINDOW"] = "1"             # the page knows it is in the app's window (server.index)
     if desktop.open_window(launch.URL):            # until the window is closed
         sys.stdout.flush()
         os._exit(0)                                # analyses still running stop with it
-    os.environ["SNIFFER_WINDOW"] = ""
+    os.environ["SHERLOCK_WINDOW"] = ""
     launch.open_browser()                          # no window on this system: a browser tab, stopped from Quit
     thread.join()
     return 0

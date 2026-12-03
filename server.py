@@ -1,4 +1,4 @@
-"""Filing Sniffer local server: http://127.0.0.1:8765
+"""Filing Sherlock local server: http://127.0.0.1:8765
 
 Listens on localhost only. Long analyses run as background jobs the page polls. Documents are read by rules; the
 AI is optional and only adds context to an analysis (/api/context).
@@ -27,17 +27,17 @@ from analyst.i18n import LANGS, NATIVE, set_ui, system_lang, ui, ui_lang, using_
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
-PORT = int(os.environ.get("SNIFFER_PORT", "8765"))
+PORT = int(os.environ.get("SHERLOCK_PORT", "8765"))
 MAX_UPLOAD = 400_000_000
 
-app = FastAPI(title="Filing Sniffer", docs_url=None, redoc_url=None)
+app = FastAPI(title="Filing Sherlock", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 pool = ThreadPoolExecutor(max_workers=3)
 jobs: dict[str, dict] = {}
 jobs_lock = threading.Lock()
 JOB_TTL = 3600                      # finished jobs are forgotten after an hour
 
-UI_COOKIE = "sniffer_ui"
+UI_COOKIE = "sherlock_ui"
 LOCAL_ORIGINS = {f"http://{h}:{PORT}" for h in ("127.0.0.1", "localhost", "[::1]")}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
@@ -102,7 +102,7 @@ def _version() -> str:
 @app.get("/", response_class=HTMLResponse)
 def index():
     html = (WEB / "index.html").read_text(encoding="utf-8").replace("__V__", _version()).replace("__UI__", ui_lang())
-    html = html.replace("__NATIVE__", "1" if os.environ.get("SNIFFER_WINDOW") == "1" else "")    # shown in the app's own window
+    html = html.replace("__NATIVE__", "1" if os.environ.get("SHERLOCK_WINDOW") == "1" else "")    # shown in the app's own window
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
@@ -113,7 +113,7 @@ def status():
     cfg = sources.config()
     return {"ai": ai.available(), "ai_name": ai.provider_name(), "ai_web": ai.can_search(), "ai_providers": ai.status(),
             "sec_user_agent": sources.sec_user_agent(),
-            "sec_ua_custom": bool(os.environ.get("SNIFFER_SEC_UA") or cfg.get("sec_user_agent")),
+            "sec_ua_custom": bool(os.environ.get("SHERLOCK_SEC_UA") or cfg.get("sec_user_agent")),
             "model": ai.MODEL, "ui_lang": ui_lang(), "system_lang": system_lang(), "version": updater.current(),
             "langs": [{"code": c, "name": NATIVE[c]} for c in LANGS]}
 
@@ -160,7 +160,7 @@ def ai_test():
 def _update_steps() -> dict:
     return {"download": ui("Scarico l'aggiornamento", "Downloading the update"),
             "check": ui("Verifico l'aggiornamento", "Checking the update"),
-            "restart": ui("Installo l'aggiornamento: Filing Sniffer si riavvia", "Installing the update: Filing Sniffer restarts"),
+            "restart": ui("Installo l'aggiornamento: Filing Sherlock si riavvia", "Installing the update: Filing Sherlock restarts"),
             "none": ui("Nessun aggiornamento disponibile.", "No update available."),
             "manual": ui("Questa copia non può aggiornarsi da sola: scarica la nuova versione dalla pagina delle versioni.",
                          "This copy cannot update itself: download the new version from the releases page."),
@@ -269,7 +269,7 @@ def _start(req: dict) -> str:
                 a = pipeline.add_context(req["id"], req["notes"], req["web"], progress)
             elif req["kind"] == "update":
                 updater.install(progress, _update_steps())
-                job.update(status="done", progress=1.0, step=ui("Filing Sniffer si riavvia", "Filing Sniffer restarts"))
+                job.update(status="done", progress=1.0, step=ui("Filing Sherlock si riavvia", "Filing Sherlock restarts"))
                 threading.Timer(1.5, os._exit, args=(0,)).start()     # the helper swaps the new version in once we quit
                 return
             else:
@@ -389,7 +389,7 @@ EXPORTS = {
 
 
 @app.get("/api/doc/{aid}/{what}")
-def export(aid: str, what: str, theme: str = "note"):
+def export(aid: str, what: str, theme: str = "ink"):
     """The report as a PDF or a PowerPoint deck in the app's style, or the figures as an Excel workbook (made by the server)."""
     if what not in EXPORTS:
         raise HTTPException(404, ui("formato non disponibile", "format not available"))

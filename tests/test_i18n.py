@@ -72,11 +72,11 @@ def test_interface_language_follows_the_page(monkeypatch):
     from fastapi.testclient import TestClient
     import server
     c = TestClient(server.app, base_url="http://127.0.0.1:8765")
-    c.cookies.set("sniffer_ui", "es")
+    c.cookies.set("sherlock_ui", "es")
     assert c.get("/api/status").json()["ui_lang"] == "es"
     assert c.post("/api/relang", json={"id": "x", "lang": "es"}).json()["detail"] == "solicitud no válida"
     assert '<html lang="es"' in c.get("/").text
-    c.cookies.set("sniffer_ui", "xx")                       # unknown: the system's language
+    c.cookies.set("sherlock_ui", "xx")                       # unknown: the system's language
     assert c.get("/api/status").json()["ui_lang"] == i18n.system_lang()
     assert [x["code"] for x in c.get("/api/status").json()["langs"]] == list(i18n.LANGS)
 
