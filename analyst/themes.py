@@ -1,18 +1,18 @@
 """Colour themes shared by the app (web/themes.js holds the same ids) and the exported reports.
 
-The reports are printed on white, so each theme gives the print-safe version of its screen colours
-(Ledger and Ink, Prussian-blue ink and brass, print the same).
+The reports are printed on white, so each theme gives the print-safe version of its screen colours.
+Ink and Ledger print the same: the ink of the app icon for the current period, slate for the interim, grey for the prior.
 """
 from __future__ import annotations
 
 from reportlab.lib import colors
 
 THEMES = {
-    "ledger": {"accent": "#1c4a6e", "accent2": "#4f86b0", "accent3": "#13212f", "amber": "#c9962b", "violet": "#5b6b7a", "prior": "#c5d0da"},
-    "ink": {"accent": "#1c4a6e", "accent2": "#4f86b0", "accent3": "#13212f", "amber": "#c9962b", "violet": "#5b6b7a", "prior": "#c5d0da"},
+    "ink": {"accent": "#131b24", "accent2": "#5f7f9c", "accent3": "#0a0f15", "amber": "#e0b12e", "violet": "#8e9aa6", "prior": "#c9d0d8"},
+    "ledger": {"accent": "#131b24", "accent2": "#5f7f9c", "accent3": "#0a0f15", "amber": "#e0b12e", "violet": "#8e9aa6", "prior": "#c9d0d8"},
     "terminal": {"accent": "#c96a00", "accent2": "#1f5fd0", "accent3": "#14181f", "amber": "#f2a900", "violet": "#5b6472", "prior": "#c9ccd3"},
 }
-DEFAULT = "ledger"
+DEFAULT = "ink"
 
 
 def palette(theme: str) -> dict:

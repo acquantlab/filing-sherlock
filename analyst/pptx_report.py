@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import re
 from datetime import date
+from pathlib import Path
 
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
@@ -28,6 +29,7 @@ W, H = Inches(13.333), Inches(7.5)
 MARGIN = Inches(0.6)
 TITLE_FONT, BODY_FONT = "Arial", "Arial"
 INK, MUTED, LINE, SOFT, UP, DOWN = ("14181F", "666C76", "C9CCD3", "F3F3F0", "0A7A45", "B3261E")
+ICON = Path(__file__).resolve().parent.parent / "web" / "icon.png"
 
 
 def _rgb(hex6: str) -> RGBColor:
@@ -217,7 +219,11 @@ class Deck:
                   anchor=MSO_ANCHOR.BOTTOM)
         self.text(s, Inches(1.1), Inches(3.7), W - Inches(2.2), Inches(0.8), [[(a.get("subtitle") or "", {"size": 18, "color": MUTED})]])
         when = fmt_date(date.today())
-        self.text(s, Inches(1.1), H - Inches(1.4), W - Inches(2.2), Inches(0.8),
+        x = Inches(1.1)
+        if ICON.exists():                                  # the app icon beside its name
+            s.shapes.add_picture(str(ICON), x, H - Inches(1.36), Inches(0.46), Inches(0.46))
+            x = Inches(1.66)
+        self.text(s, x, H - Inches(1.4), W - x - Inches(1.1), Inches(0.8),
                   [[("Filing Sherlock", {"size": 14, "bold": True}), (f"  ·  {t('Report', 'Report')}  ·  {when}", {"size": 14, "color": MUTED})],
                    [(t("Fonte: ", "Source: ") + (a.get("source") or ""), {"size": 11, "color": MUTED})]])
 
@@ -564,7 +570,7 @@ def _change(c, p):
     return F.fmt_pct(g, signed=True), (UP if g >= 0 else DOWN)
 
 
-def build(a: dict, theme: str = "ledger") -> bytes:
+def build(a: dict, theme: str = "ink") -> bytes:
     with using(a.get("lang") or "en"):
         dk = Deck(a, theme)
         dk.cover()

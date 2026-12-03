@@ -119,23 +119,34 @@ class Card(Flowable):
 
 
 def _mark(c, x, y):
-    """The lens mark: a magnifying glass over a highlighted figure, in paper colour on a tile of the theme's accent."""
+    """The app icon (packaging/icon.svg): a white loupe on an ink tile, three candles in its glass.
+    Drawn from the icon's 1024 grid, its 824 tile scaled to 12.6 pt."""
+    s, ox, oy = 12.6 / 824, x - 6, y - 7.6
+    P = lambda u, v: (ox + (u - 100) * s, oy + (924 - v) * s)       # icon coordinates (y down) to the page
     c.saveState()
-    c.setFillColor(PINK)
-    c.roundRect(x - 6, y - 7.6, 12.6, 12.6, 2.6, stroke=0, fill=1)
-    cx, cy, r = x - 0.6, y - 0.4, 3.4
-    c.setFillColor(colors.HexColor("#f2c94c"))
-    c.rect(cx - 2.4, cy - 0.9, 4.8, 1.8, stroke=0, fill=1)
-    c.setStrokeColor(colors.HexColor("#f7f8f4"))
-    c.setLineWidth(0.9)
-    c.circle(cx, cy, r, stroke=1, fill=0)
-    c.setLineWidth(1.5)
+    c.setFillColor(colors.HexColor("#111a23"))
+    c.roundRect(ox, oy, 824 * s, 824 * s, 186 * s, stroke=0, fill=1)
+    white = colors.HexColor("#f4f6f8")
+    c.setStrokeColor(white)
     c.setLineCap(1)
-    c.line(cx + r * 0.85, cy - r * 0.85, cx + r * 1.6, cy - r * 1.6)
+    c.setLineWidth(84 * s)
+    c.line(*P(608, 608), *P(725, 725))
+    c.setFillColor(colors.HexColor("#0d141b"))
+    c.setLineWidth(52 * s)
+    c.circle(*P(452, 452), 180 * s, stroke=1, fill=1)
+    # the candles: (centre x, wick top, wick bottom, body top, body bottom, colour)
+    for cx, w0, w1, b0, b1, col in ((380, 437, 576, 473, 545, "#34c77b"), (452, 413, 526, 434, 504, "#f0524f"),
+                                    (524, 336, 494, 365, 473, "#34c77b")):
+        c.setStrokeColor(colors.HexColor(col))
+        c.setFillColor(colors.HexColor(col))
+        c.setLineWidth(12 * s)
+        c.line(*P(cx, w0), *P(cx, w1))
+        bx, by = P(cx - 25, b1)
+        c.rect(bx, by, 50 * s, (b1 - b0) * s, stroke=0, fill=1)
     c.restoreState()
 
 
-def build(a: dict, theme: str = "ledger") -> bytes:
+def build(a: dict, theme: str = "ink") -> bytes:
     from . import themes
     lang = a.get("lang") or "en"
     typefaces.register()

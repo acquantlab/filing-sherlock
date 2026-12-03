@@ -389,7 +389,7 @@ EXPORTS = {
 
 
 @app.get("/api/doc/{aid}/{what}")
-def export(aid: str, what: str, theme: str = "ledger"):
+def export(aid: str, what: str, theme: str = "ink"):
     """The report as a PDF or a PowerPoint deck in the app's style, or the figures as an Excel workbook (made by the server)."""
     if what not in EXPORTS:
         raise HTTPException(404, ui("formato non disponibile", "format not available"))

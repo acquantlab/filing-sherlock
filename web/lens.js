@@ -2,7 +2,7 @@
 // while it reads; the figure itself is highlighted and underlined on the page (app.js), nothing is written beside it.
 // Positions are in document pixels; (x, y) is the centre of the glass.
 
-export const COLORS = { rim: "#b8862b", handle: "#13212f", glass: "#ffffff", warm: "#f2c94c" };
+export const COLORS = { rim: "#131b24", handle: "#131b24", glass: "#ffffff", warm: "#f6cf45" };
 
 const SERIF = '"Source Serif 4", Georgia, "Times New Roman", serif';
 const HANDLE = Math.PI / 4;              // the handle points down and to the right
@@ -13,7 +13,7 @@ export function drawLens(ctx, R, glow = 0, angle = HANDLE, shadow = true) {
   ctx.save();
   ctx.lineCap = "round";
   if (shadow) { ctx.shadowColor = "rgba(10, 20, 30, .22)"; ctx.shadowBlur = 0.35 * R; ctx.shadowOffsetY = 0.12 * R; }
-  // handle: a dark grip, a brass ferrule where it meets the rim
+  // handle: a grip, and a collar where it meets the rim
   const ux = Math.cos(angle), uy = Math.sin(angle);
   ctx.strokeStyle = COLORS.handle; ctx.lineWidth = 0.34 * R;
   ctx.beginPath(); ctx.moveTo(ux * 1.25 * R, uy * 1.25 * R); ctx.lineTo(ux * 2.3 * R, uy * 2.3 * R); ctx.stroke();
@@ -114,9 +114,9 @@ export function hero(cv, reduced = false) {
 
   const paint = (W, cx, cy, css, t) => {
     const v = (k, d) => css.getPropertyValue(k).trim() || d;
-    const ink = v("--text", "#13212f"), muted = v("--muted", "#5b6b7a"), pen = v("--accent", "#1c4a6e");
-    // on a dark band the highlighter is a tint, so the light figures stay readable
-    const hl = v("--highlight", "#f2c94c"), tint = document.documentElement.style.colorScheme === "dark" ? 0.3 : 0.55;
+    const ink = v("--text", "#e9edf1"), muted = v("--muted", "#8e9aa6"), pen = v("--accent", "#f4f6f8");
+    // the highlighter: a tint under dark figures on a light band; on a dark band a full stroke, the figure printed dark on it
+    const hl = v("--highlight", "#f6cf45"), dark = document.documentElement.style.colorScheme === "dark", tint = dark ? 0.92 : 0.55;
     ctx.font = `400 ${SIZE}px ${SERIF}`; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     const base = cy + SIZE * 0.34;
     let x = -off;
@@ -136,6 +136,12 @@ export function hero(cv, reduced = false) {
       ctx.globalAlpha = fade;
       ctx.fillStyle = p.kind === "dots" ? muted : ink;
       ctx.fillText(p.text, x0, base);
+      if (dark && p.kind === "fig" && p.read >= 0) {
+        ctx.save(); ctx.beginPath();
+        ctx.rect(x0 - 2, base - SIZE * 0.86, (p.w + 4) * Math.min(1, (t - p.read) / 0.35), SIZE * 1.12); ctx.clip();
+        ctx.fillStyle = "#0a0f15"; ctx.fillText(p.text, x0, base);
+        ctx.restore();
+      }
       ctx.globalAlpha = 1;
     }
   };
@@ -172,11 +178,12 @@ export function hero(cv, reduced = false) {
       ctx.translate(cx, cy); ctx.scale(MAG, MAG); ctx.translate(-cx, -cy);
       paint(W, cx, cy, css, t);
       ctx.restore();
-      // on the page the handle is dark; over a dark band it takes the theme's handle colour
-      const keep = COLORS.handle;
-      COLORS.handle = css.getPropertyValue("--handle").trim() || keep;
+      // on the page the loupe is ink; on the band it takes the theme's colours (white on Ink, as on the icon)
+      const keep = { ...COLORS };
+      COLORS.handle = css.getPropertyValue("--handle").trim() || keep.handle;
+      COLORS.rim = css.getPropertyValue("--rim").trim() || keep.rim;
       ctx.save(); ctx.translate(cx, cy); drawLens(ctx, R, glow); ctx.restore();
-      COLORS.handle = keep;
+      Object.assign(COLORS, keep);
     }
     if (!reduced) requestAnimationFrame(draw);
   };

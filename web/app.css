@@ -1,8 +1,8 @@
-/* Filing Sherlock. The colours are those of a printed filing being marked up on a desk (themes.js): blue-black ink on
-   cool white paper, a Prussian-blue pen, a yellow highlighter, the brass rim of a loupe. Public Sans, the typeface of the
-   US federal design system, for the interface and the figures (tabular); Source Serif 4 for names and titles, as filings
-   print them. The lens over a line of a statement on the home page is the only ornament. Colour says what a thing is:
-   blue = command or link, ink = data, muted = provenance, yellow = read. */
+/* Filing Sherlock. The colours are those of the app icon (themes.js): a white loupe on an ink tile, a green and a red
+   candle in its glass. Public Sans, the typeface of the US federal design system, for the interface and the figures
+   (tabular); Source Serif 4 for names and titles, as filings print them. The lens over a line of a statement on the home
+   page is the only ornament. Colour says what a thing is: white (ink on paper) = command, blue = link, green and red =
+   up and down, muted = provenance, yellow = read. */
 @font-face { font-family: "Public Sans"; font-style: normal; font-display: swap; font-weight: 100 900;
   src: url(fonts/public-sans-latin-wght-normal.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -19,17 +19,18 @@
   src: url(fonts/source-serif-4-cyrillic-opsz-normal.woff2) format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 
-/* the Ledger theme, also before themes.js runs; themes.js sets the same variables */
+/* the Ink theme, also before themes.js runs; themes.js sets the same variables */
 :root {
-  --paper: #f3f5f7; --panel: #ffffff; --bar: #e8ecf0; --stage: #dae1e8; --line: #cbd5df; --faint: #e6ebf0;
-  --text: #13212f; --text2: #33475a; --muted: #56687a; --wait: #a5b1bd;
-  --accent: #1c4a6e; --accent-ink: #ffffff; --accent-soft: #dfe8f1; --seal: #1c4a6e; --input: #13212f;
-  --sel: #fbefc4; --sel-ink: #13212f; --link: #1f5f99; --highlight: #f2c94c; --brass: #b8862b; --handle: #13212f;
-  --up: #1e7a4c; --down: #b3261e; --ok: #1e7a4c; --veil: rgba(243, 245, 247, .94);
-  --warn-bg: #f8e5e2; --warn-ink: #5e1712;
+  color-scheme: dark;
+  --paper: #0a0f15; --panel: #131b24; --bar: #0f161e; --stage: #06090d; --line: #243140; --faint: #18222d;
+  --text: #e9edf1; --text2: #bcc6d0; --muted: #8e9aa6; --wait: #4a5866;
+  --accent: #f4f6f8; --accent-ink: #0a0f15; --accent-soft: #1f2a36; --seal: #f4f6f8; --input: #f4f6f8;
+  --sel: #1f2a36; --sel-ink: #ffffff; --link: #9cc3ea; --highlight: #f6cf45; --rim: #f4f6f8; --handle: #f4f6f8;
+  --up: #34c77b; --down: #f0524f; --ok: #34c77b; --veil: rgba(10, 15, 21, .93);
+  --warn-bg: #3a1614; --warn-ink: #ffd3cc; --hover: .86;
   --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
   --sans: "Public Sans", "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --radius: 4px;
+  --radius: 6px;
 }
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 html, body { margin: 0; height: 100%; }
@@ -38,7 +39,7 @@ body { background: var(--paper); color: var(--text); font: 14.5px/1.5 var(--sans
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--accent-ink);
   padding: 6px 16px; font-weight: 600; }
-button:hover { filter: brightness(1.1); }
+button:hover { filter: brightness(var(--hover)); }
 button:disabled { cursor: progress; opacity: .6; }
 button.key, .orig, .more { background: transparent; color: var(--text); border-color: var(--line); font-weight: 500; }
 button.key:hover, .orig:hover, .more:hover, .more[aria-expanded="true"] { filter: none; border-color: var(--accent); color: var(--accent); }
@@ -69,12 +70,7 @@ select { color: var(--text); }
 /* ---------- home ---------- */
 .status { display: flex; align-items: center; gap: 14px; height: 54px; padding: 0 20px; background: var(--paper); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; margin: 0; font: 650 20px/1 var(--serif); letter-spacing: -.005em; white-space: nowrap; }
-.brand svg { width: 26px; height: 26px; flex: none; overflow: visible; }
-.brand svg .g { fill: var(--panel); }
-.brand svg .h { fill: var(--highlight); }
-.brand svg .u { stroke: var(--accent); stroke-width: 1.4; }
-.brand svg .k { stroke: var(--text); stroke-width: 3.6; stroke-linecap: round; }
-.brand svg .r { fill: none; stroke: var(--brass); stroke-width: 2.4; }
+.brand img { width: 26px; height: 26px; flex: none; }
 .byline { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .state { margin-left: auto; background: none; border: 0; padding: 4px 0; color: var(--text2); font-weight: 500; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
@@ -155,6 +151,10 @@ select { color: var(--text); }
 /* ---------- reader ---------- */
 #reader { display: flex; flex-direction: column; height: 100vh; }
 #topbar { display: flex; align-items: center; gap: 12px; padding: 7px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+/* the macOS window (desktop.py): the top bars run under the window's buttons, centred in 52 px, and move the window */
+html[data-chrome="inset"] .status { height: 52px; padding-left: 92px; }
+html[data-chrome="inset"] #topbar { min-height: 52px; padding-left: 92px; }
+.pywebview-drag-region { -webkit-user-select: none; user-select: none; }
 #topbar .ctrl { display: flex; gap: 6px; align-items: center; margin-left: auto; flex-wrap: wrap; }
 #topbar button { padding: 5px 13px; font-size: 13px; }
 #topbar button:not(#play) { background: transparent; color: var(--text); border-color: var(--line); font-weight: 500; }

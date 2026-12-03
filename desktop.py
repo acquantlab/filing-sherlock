@@ -4,6 +4,10 @@ Windows: Microsoft Edge WebView2 (part of Windows 10/11); macOS: WebKit (the eng
 (bundled with the downloadable app) or WebKitGTK. Closing the window quits the app. Files the page saves (reports,
 original documents) go through the system's Save dialog (Bridge.save).
 
+The window's frame takes the theme of the page (Bridge.chrome). macOS: the title bar is transparent and the page runs
+under it, the window's buttons over the page's top bar, which moves the window. Windows 11: the title bar and the border
+take the theme's colours (Windows 10: only dark or light). Linux: the window manager draws the frame, as for any app.
+
 open_window() returns False when this system cannot show the window (no web view, no display): the caller then
 opens the page in a browser, as before.
 """
@@ -70,6 +74,61 @@ class Bridge:
             return {"error": str(e)}
         return {"path": str(target)}
 
+    def chrome(self, paper: str, text: str, line: str, dark: bool) -> dict:
+        """The window's frame in the theme's colours ("#rrggbb"). {"inset": True} when the page's top bar sits under
+        the window's buttons (macOS)."""
+        if not all(isinstance(h, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", h) for h in (paper, text, line)):
+            return {"error": "invalid request"}
+        try:
+            if sys.platform == "darwin":
+                return _mac_chrome(self._window, paper, bool(dark))
+            if sys.platform == "win32":
+                _win_chrome(self._window, paper, text, line, bool(dark))
+        except Exception as e:  # the frame is cosmetic: the window keeps working without it
+            print(f"window: frame: {type(e).__name__}: {e}", file=sys.stderr)
+        return {}
+
+    def zoom(self) -> None:
+        """A double click on the top bar, as on a title bar (macOS)."""
+        if sys.platform == "darwin":
+            from PyObjCTools import AppHelper
+            AppHelper.callAfter(lambda: self._window.native.performZoom_(None))
+
+
+def _mac_chrome(win, paper: str, dark: bool) -> dict:
+    import AppKit
+    from PyObjCTools import AppHelper
+
+    def apply():                                          # AppKit only on the main thread
+        w = win.native
+        if w.toolbar() is None:
+            w.setStyleMask_(w.styleMask() | AppKit.NSWindowStyleMaskFullSizeContentView)
+            w.setTitlebarAppearsTransparent_(True)
+            w.setTitleVisibility_(AppKit.NSWindowTitleHidden)
+            # an empty unified toolbar moves the window's buttons down and in, to the middle of a 52 px bar
+            # (the page keeps the clicks around them)
+            bar = AppKit.NSToolbar.alloc().initWithIdentifier_("filing-sherlock")
+            bar.setShowsBaselineSeparator_(False)
+            w.setToolbar_(bar)
+            w.setToolbarStyle_(AppKit.NSWindowToolbarStyleUnified)
+        w.setAppearance_(AppKit.NSAppearance.appearanceNamed_(
+            AppKit.NSAppearanceNameDarkAqua if dark else AppKit.NSAppearanceNameAqua))
+        r, g, b = (int(paper[i:i + 2], 16) / 255 for i in (1, 3, 5))
+        w.setBackgroundColor_(AppKit.NSColor.colorWithSRGBRed_green_blue_alpha_(r, g, b, 1.0))
+
+    AppHelper.callAfter(apply)
+    return {"inset": True}
+
+
+def _win_chrome(win, paper: str, text: str, line: str, dark: bool) -> None:
+    # DWMWINDOWATTRIBUTE: 20 dark mode, 34 border colour, 35 caption colour, 36 caption text colour (the colours from
+    # Windows 11 build 22000; earlier versions ignore them). Colours are COLORREF, 0x00BBGGRR.
+    from webview.platforms.winforms import DwmSetWindowAttribute
+    hwnd = win.native.Handle.ToInt32()
+    ref = lambda h: int(h[5:7] + h[3:5] + h[1:3], 16)  # noqa: E731
+    for attr, value in ((20, int(dark)), (34, ref(line)), (35, ref(paper)), (36, ref(text))):
+        DwmSetWindowAttribute(hwnd, attr, value)
+
 
 def _linux_ok() -> bool:
     """A display to open the window on. With Qt on X11 its xcb plugin must load: it needs system libraries
@@ -125,8 +184,9 @@ def open_window(url: str, title: str = "Filing Sherlock") -> bool:
     bridge = Bridge(url)
     try:
         webview.settings["ALLOW_DOWNLOADS"] = True
+        webview.settings["DRAG_REGION_DIRECT_TARGET_ONLY"] = True     # a click on a button in the top bar is a click
         win = webview.create_window(title, url, js_api=bridge, width=1440, height=920, min_size=(960, 640),
-                                    background_color="#000000", text_select=True, zoomable=True)
+                                    background_color="#0a0f15", text_select=True, zoomable=True)
         bridge._window = win
         HOME.mkdir(parents=True, exist_ok=True)
         # cookies and local storage kept (interface language, theme)

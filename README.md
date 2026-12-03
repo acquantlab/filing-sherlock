@@ -56,6 +56,11 @@ Safari), Qt WebEngine on Linux (bundled). No AI is needed to start: connect one 
 would print goes to `~/.filing-sherlock/app.log`. When a new version is published, the home page says so and
 **Update now** installs it — see [Updates](#updates).
 
+The window's frame follows the app's theme. On macOS the title bar is transparent: the app's top bar runs under the
+window's buttons and moves the window, and a double click on it zooms, as on a title bar. On Windows 11 the title bar
+and the border take the theme's colours (Windows 10 only switches them between dark and light). On Linux the window
+manager draws the frame, as it does for every other app.
+
 If the system cannot show the window (Windows without WebView2; Linux without a display or without the X11 libraries
 Qt needs, such as `libxcb-cursor0` and `libxkbcommon-x11-0`), the app opens `http://127.0.0.1:8765` in a
 Chromium-based browser instead, and stops from **Quit** in the bottom bar of the home page.
@@ -237,7 +242,7 @@ SHERLOCK_SEC_UA="…" .venv/bin/python bench/edgar.py     # 47 unseen 10-Ks from
 - **Download** (menu in the reading view): *Report (PDF)*; *Slides (PowerPoint)* — a 16:9 deck with native, editable charts,
   every slide citing the printed pages and the source; *Figures (Excel)* — statements as numbers with unit and page, changes
   and free cash flow as formulas, ratios, checks, every figure read (prices and returns for market sheets).
-  The PDF is drawn on white, with the accent colour of the chosen theme, by the local server
+  The PDF is drawn on white, in the ink of the app icon (or the accent of the Terminal theme), by the local server
   in a fraction of a second (no browser involved). Names and texts in Latin, Greek, Cyrillic, Chinese, Japanese and
   Korean script are printed as they are (the fonts are embedded). No pages of raw figures: it holds
   - the summary card, the key findings and, when asked for, the AI's summary;
@@ -249,19 +254,18 @@ SHERLOCK_SEC_UA="…" .venv/bin/python bench/edgar.py     # 47 unseen 10-Ks from
     returns, drawdown and the monthly-returns heatmap;
   - the AI context section by section with the news and its links (when asked for), key ratios, the arithmetic
     checks with their pages, and how the document was read (pages shown, periods compared, what the AI read).
-- **Themes**: Ledger (the default: cool white paper, blue-black ink, a Prussian-blue pen and a yellow highlighter),
-  Ink (the same, dark) and Terminal (amber on black, the look of the versions before 3.0) — the swatches in the bottom
-  bar of the home page and in the reading bar change the interface, the lens, the highlights and the accent colour of
-  the PDF and the slides; the choice is remembered by the app.
+- **Themes**: Ink (the default, dark: the colours of the app icon, white on ink, green and red only for up and down,
+  a yellow highlighter for the figures read), Ledger (the same ink on white paper) and Terminal (amber on black, the
+  look of the versions before 3.0) — the swatches in the bottom bar of the home page and in the reading bar change the
+  interface, the lens, the highlights and the accent colour of the PDF and the slides; the choice is remembered by the app.
 
 ## The lens
 
-A magnifying glass with a brass rim moves over **the original document** — the page images of a PDF, the filing's own
+A magnifying glass, the loupe of the app icon, moves over **the original document** — the page images of a PDF, the filing's own
 HTML pages — and stops on each figure, on its line; its glass warms while it reads. Nothing is written next to the
 lens: the figure is marked where it is printed, as with a highlighter — the highlight steps over it one character at a
-time behind a caret — and then **stays highlighted**, underlined in blue ink (twice for the headline figures, as
-statements print their totals), so every figure read remains marked on the page. Headings are marked the same way in
-blue. The lens glides from figure to figure with eased movements, left to right and down the page; there are no boxes
+time behind a caret — and then **stays highlighted**, underlined in ink (twice for the headline figures, as
+statements print their totals), so every figure read remains marked on the page. Headings are marked the same way. The lens glides from figure to figure with eased movements, left to right and down the page; there are no boxes
 and nothing flashes.
 
 It always reads **every** figure on the pages it opens and adapts its pace to how many there are (about

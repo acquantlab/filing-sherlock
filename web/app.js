@@ -11,6 +11,24 @@ const UI_LANG = LANGS.includes(document.documentElement.lang) ? document.documen
 // in the app's own window (not a browser tab): no Quit button (closing the window quits) and files are saved
 // through the system's Save dialog
 const IN_WINDOW = document.documentElement.dataset.native === "1";
+
+// the app's window takes the theme's colours (desktop.py, Bridge.chrome); on macOS the top bars run under the window's
+// buttons and move the window, a double click zooms it as on a title bar
+const DRAG = ".status, .status .brand, .status .byline, #topbar, #loading";
+function windowFrame() {
+  const api = window.pywebview?.api;
+  if (!IN_WINDOW || !api?.chrome) return;
+  const css = getComputedStyle(document.documentElement), v = (k) => css.getPropertyValue(k).trim();
+  api.chrome(v("--paper"), v("--text"), v("--line"), !!theme().dark).then((r) => {
+    if (!r?.inset || document.documentElement.dataset.chrome === "inset") return;
+    document.documentElement.dataset.chrome = "inset";
+    for (const el of document.querySelectorAll(DRAG)) {
+      el.classList.add("pywebview-drag-region");
+      el.addEventListener("dblclick", (e) => { if (e.target === el) api.zoom(); });
+    }
+  }).catch(() => {});
+}
+window.addEventListener("pywebviewready", windowFrame);
 const tr = (k, ...a) => { const v = UI[UI_LANG][k] ?? UI.en[k]; return typeof v === "function" ? v(...a) : v; };
 
 function applyUI() {
@@ -47,6 +65,7 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   applyTheme(b.dataset.themeId);
   renderThemePick();
+  windowFrame();
   state.director?.redraw();
 });
 
@@ -755,7 +774,7 @@ class Director {
   }
 
   // Marks, as with a highlighter and a pen on a printed filing: the highlight steps over the figure one character at a
-  // time behind a caret, stays while the figure is read, then settles into a lighter highlight underlined in blue ink
+  // time behind a caret, stays while the figure is read, then settles into a lighter highlight underlined in ink
   // (twice for the headline figures, as statements print totals), so every figure read remains marked on the page.
   draw() {
     const s = this.scale, dpr = this.dpr, now = this.clock, th = theme(), U = this.U;
@@ -936,3 +955,4 @@ checkUpdate();
 loadRecent();
 hero($("#hero"), reduced);
 if (deep) openAnalysis(deep);
+if (window.pywebview?.api?.chrome) windowFrame();      // the window's bridge was ready before this module ran
