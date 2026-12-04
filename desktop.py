@@ -4,8 +4,9 @@ Windows: Microsoft Edge WebView2 (part of Windows 10/11); macOS: WebKit (the eng
 (bundled with the downloadable app) or WebKitGTK. Closing the window quits the app. Files the page saves (reports,
 original documents) go through the system's Save dialog (Bridge.save).
 
-The window's frame takes the theme of the page (Bridge.chrome). macOS: the title bar is transparent and the page runs
-under it, the window's buttons over the page's top bar, which moves the window. Windows 11: the title bar and the border
+The window's frame takes the theme of the page (Bridge.chrome). macOS: the title bar is transparent (its container
+too, which pywebview paints opaque) and the page runs under it, the window's buttons over the page's top bar, which
+moves the window. Windows 11: the title bar and the border
 take the theme's colours (Windows 10: only dark or light). Linux: the window manager draws the frame, as for any app.
 
 open_window() returns False when this system cannot show the window (no web view, no display): the caller then
@@ -111,6 +112,11 @@ def _mac_chrome(win, paper: str, dark: bool) -> dict:
             bar.setShowsBaselineSeparator_(False)
             w.setToolbar_(bar)
             w.setToolbarStyle_(AppKit.NSWindowToolbarStyleUnified)
+        # pywebview paints the title bar's container opaque (windowBackgroundColor, webview/platforms/cocoa.py): with
+        # the page under the title bar that colour would cover the page's top bar (the AI state on the home page)
+        for v in w.contentView().superview().subviews():
+            if "Titlebar" in str(v.className()) and v.respondsToSelector_("setBackgroundColor:"):
+                v.setBackgroundColor_(AppKit.NSColor.clearColor())
         w.setAppearance_(AppKit.NSAppearance.appearanceNamed_(
             AppKit.NSAppearanceNameDarkAqua if dark else AppKit.NSAppearanceNameAqua))
         r, g, b = (int(paper[i:i + 2], 16) / 255 for i in (1, 3, 5))
